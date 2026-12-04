@@ -46,7 +46,7 @@ window.CareerLense = (function() {
         { title: 'AI Interview Coach', subtitle: 'Text, voice & coding mock interviews', url: '/interview-coach', icon: 'mic', keywords: 'interview mock coach voice' },
         { title: 'Career Academy & Coding Practice', subtitle: '19 CS modules, daily code & aptitude tests', url: '/academy', icon: 'book-open', keywords: 'academy dsa python coding aptitude' },
         { title: 'Skill Gap & Career Roadmap', subtitle: '30-day to 1-year career roadmap builder', url: '/career-roadmap', icon: 'map', keywords: 'roadmap skill gap learning' },
-        { title: 'GitHub Profile Analyzer', subtitle: 'Inspect repos, READMEs & resume bullets', url: '/github-analyzer', icon: 'github', keywords: 'github repositories portfolio' },
+        { title: 'GitHub Profile Analyzer', subtitle: 'Inspect repos, READMEs & resume bullets', url: '/github-analyzer', icon: 'git-branch', keywords: 'github repositories portfolio' },
         { title: 'Portfolio Website Builder', subtitle: 'Publish a responsive personal portfolio', url: '/portfolio-builder', icon: 'globe', keywords: 'portfolio website' },
         { title: '26 Free Career & Salary Tools', subtitle: 'CTC in-hand, CGPA %, hike, offer compare', url: '/tools', icon: 'wrench', keywords: 'tools calculator salary cgpa' },
         { title: 'Company Research', subtitle: 'Company profiles & interview prep topics', url: '/companies', icon: 'building-2', keywords: 'company research hiring' },
@@ -140,24 +140,49 @@ window.CareerLense = (function() {
 
     function initWorkspaceSidebar() {
         const sidebar = document.getElementById('workspaceSidebar');
+        const backdrop = document.getElementById('workspaceSidebarBackdrop');
         const collapseBtn = document.getElementById('sidebarCollapseBtn');
         const mobileSidebarBtn = document.getElementById('mobileSidebarOpenBtn');
+        const mobileCloseBtn = document.getElementById('mobileSidebarCloseBtn');
         if (!sidebar) return;
 
-        if (localStorage.getItem('careerlense_sidebar_collapsed') === 'true') {
-            sidebar.classList.add('collapsed');
+        function setDesktopCollapsed(collapsed) {
+            sidebar.classList.toggle('collapsed', collapsed);
+            sidebar.classList.toggle('w-64', !collapsed);
+            sidebar.classList.toggle('w-16', collapsed);
+            sidebar.querySelectorAll('.sidebar-label, .sidebar-group-title').forEach(el => {
+                el.classList.toggle('hidden', collapsed);
+            });
+            localStorage.setItem('careerlense_sidebar_collapsed', String(collapsed));
         }
+
+        function openMobileSidebar() {
+            sidebar.classList.remove('hidden', 'collapsed', 'w-16');
+            sidebar.classList.add('fixed', 'inset-y-0', 'left-0', 'z-50', 'flex', 'w-64', 'shadow-2xl');
+            sidebar.querySelectorAll('.sidebar-label, .sidebar-group-title').forEach(el => el.classList.remove('hidden'));
+            backdrop?.classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('fixed', 'inset-y-0', 'left-0', 'z-50', 'flex', 'shadow-2xl');
+            backdrop?.classList.add('hidden');
+        }
+
+        if (window.innerWidth >= 1024 && localStorage.getItem('careerlense_sidebar_collapsed') === 'true') {
+            setDesktopCollapsed(true);
+        }
+
         collapseBtn?.addEventListener('click', () => {
-            sidebar.classList.toggle('collapsed');
-            localStorage.setItem('careerlense_sidebar_collapsed', String(sidebar.classList.contains('collapsed')));
+            if (window.innerWidth < 1024) {
+                closeMobileSidebar();
+            } else {
+                setDesktopCollapsed(!sidebar.classList.contains('collapsed'));
+            }
         });
-        mobileSidebarBtn?.addEventListener('click', () => {
-            sidebar.classList.toggle('hidden');
-            sidebar.classList.toggle('fixed');
-            sidebar.classList.toggle('inset-y-0');
-            sidebar.classList.toggle('left-0');
-            sidebar.classList.toggle('z-40');
-        });
+        mobileSidebarBtn?.addEventListener('click', openMobileSidebar);
+        mobileCloseBtn?.addEventListener('click', closeMobileSidebar);
+        backdrop?.addEventListener('click', closeMobileSidebar);
     }
 
     // Global Command Palette (Ctrl+K / Cmd+K)
@@ -288,12 +313,15 @@ window.CareerLense = (function() {
         closeBtn?.addEventListener('click', closeDrawer);
         backdrop?.addEventListener('click', closeDrawer);
 
+        let drawerInFlight = false;
         chatForm?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (drawerInFlight) return;
             const input = document.getElementById('aiChatInput');
             const message = input.value.trim();
             if (!message) return;
 
+            drawerInFlight = true;
             input.value = '';
             appendChatMessage('user', message);
             const typingId = appendTypingIndicator();
@@ -314,8 +342,18 @@ window.CareerLense = (function() {
             } catch (err) {
                 removeMessage(typingId);
                 appendChatMessage('bot', 'Network error. Please try again.');
+            } finally {
+                drawerInFlight = false;
             }
         });
+    }
+
+    function formatReplyHtml(text) {
+        return escapeHtml(text || '')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-mono text-[11px]">$1</code>')
+            .replace(/\n/g, '<br>');
     }
 
     function appendChatMessage(sender, text, cards = []) {
@@ -330,10 +368,7 @@ window.CareerLense = (function() {
             ? 'bg-brand-600 text-white rounded-2xl rounded-tr-sm ml-auto max-w-[85%] p-3'
             : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-2xl rounded-tl-sm max-w-[88%] p-3';
 
-        const formatted = escapeHtml(text)
-            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-            .replace(/\*(.*?)\*/g, '<em>$1</em>')
-            .replace(/\n/g, '<br>');
+        const formatted = formatReplyHtml(text);
 
         let cardsHtml = '';
         if (cards && cards.length) {
@@ -441,12 +476,16 @@ window.CareerLense = (function() {
             const authLinks = document.getElementById('authLinks');
             const guestCtas = document.getElementById('headerGuestCtas');
             const userCta = document.getElementById('headerDashboardCta');
+            const mobileGuestCtas = document.getElementById('mobileGuestCtas');
+            const mobileDashboardCta = document.getElementById('mobileDashboardCta');
 
             if (data.authenticated && data.user) {
                 state.user = data.user;
                 if (label) label.textContent = `${data.user.name} (${data.user.plan_tier || 'free'})`;
-                if (guestCtas) guestCtas.classList.add('hidden');
-                if (userCta) userCta.classList.remove('hidden');
+                if (guestCtas) { guestCtas.classList.add('hidden'); guestCtas.classList.remove('flex'); }
+                if (userCta) { userCta.classList.remove('hidden'); userCta.classList.add('flex'); }
+                if (mobileGuestCtas) { mobileGuestCtas.classList.add('hidden'); }
+                if (mobileDashboardCta) { mobileDashboardCta.classList.remove('hidden'); }
                 if (authLinks) {
                     authLinks.innerHTML = `
                         <a href="/dashboard" class="flex items-center gap-2 px-4 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold">
@@ -461,6 +500,11 @@ window.CareerLense = (function() {
                     `;
                     if (window.lucide) window.lucide.createIcons();
                 }
+            } else {
+                if (guestCtas) { guestCtas.classList.remove('hidden'); guestCtas.classList.add('flex'); }
+                if (userCta) { userCta.classList.add('hidden'); userCta.classList.remove('flex'); }
+                if (mobileGuestCtas) { mobileGuestCtas.classList.remove('hidden'); }
+                if (mobileDashboardCta) { mobileDashboardCta.classList.add('hidden'); }
             }
         } catch (e) {}
     }
@@ -512,6 +556,7 @@ window.CareerLense = (function() {
         sendPresetPrompt,
         toggleTheme,
         escapeHtml,
+        formatReplyHtml,
         getState: () => state,
     };
 })();

@@ -1,11 +1,19 @@
 <div class="min-h-[calc(100vh-4rem)] flex bg-slate-50 dark:bg-slate-950">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="workspaceSidebarBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"></div>
+
     <!-- Collapsible Workspace Sidebar -->
     <aside id="workspaceSidebar" aria-label="Workspace Navigation" class="workspace-sidebar hidden lg:flex flex-col w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-all duration-200">
         <div class="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <span class="sidebar-label text-xs font-bold uppercase tracking-wider text-slate-400 px-2">CareerLense AI</span>
-            <button type="button" id="sidebarCollapseBtn" aria-label="Collapse sidebar" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i data-lucide="panel-left-close" class="w-4 h-4"></i>
-            </button>
+            <div class="flex items-center gap-1">
+                <button type="button" id="sidebarCollapseBtn" aria-label="Collapse sidebar" class="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="mobileSidebarCloseBtn" aria-label="Close workspace menu" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
         </div>
 
         <nav class="flex-1 overflow-y-auto p-3 space-y-5 text-xs">
@@ -39,7 +47,7 @@
                     <a href="/interview-coach" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="mic" class="w-4 h-4 text-violet-500 shrink-0"></i><span class="sidebar-label">AI Interview Coach</span></a>
                     <a href="/academy" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="book-open" class="w-4 h-4 text-amber-500 shrink-0"></i><span class="sidebar-label">Career Academy</span></a>
                     <a href="/career-roadmap" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="map" class="w-4 h-4 text-emerald-500 shrink-0"></i><span class="sidebar-label">Skill Gap &amp; Roadmap</span></a>
-                    <a href="/github-analyzer" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="github" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">GitHub Analyzer</span></a>
+                    <a href="/github-analyzer" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="git-branch" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">GitHub Analyzer</span></a>
                     <a href="/companies" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="building-2" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Company Research</span></a>
                     <a href="/analytics" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Career Analytics</span></a>
                 </div>

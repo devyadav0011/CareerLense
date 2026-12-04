@@ -39,25 +39,39 @@
         workspaceRoot.appendChild(box);
     }
 
+    let agentInFlight = false;
     async function sendAgentPrompt(message) {
+        if (agentInFlight) return;
+        agentInFlight = true;
+        const submitBtn = document.querySelector('#agentForm button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
         const feed = document.getElementById('agentFeed');
         feed.innerHTML += `<div class="p-3 rounded-2xl bg-brand-600 text-white ml-auto max-w-[80%]">${window.CareerLense.escapeHtml(message)}</div>`;
         feed.scrollTop = feed.scrollHeight;
-        const res = await fetch('/api/ai/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message})});
-        const d = await res.json();
-        let html = `<div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 space-y-2 max-w-[90%]"><div>${window.CareerLense.escapeHtml(d.reply || d.error).replace(/\n/g,'<br>')}</div>`;
-        if (d.cards?.length) {
-            d.cards.forEach(c => {
-                html += `<div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><div class="font-bold text-brand-600 mb-1">${window.CareerLense.escapeHtml(c.title)}</div>`;
-                if (c.content) html += `<pre class="whitespace-pre-wrap text-[11px] font-sans">${window.CareerLense.escapeHtml(c.content)}</pre>`;
-                if (c.url) html += `<a href="${window.CareerLense.escapeHtml(c.url)}" class="text-brand-600 underline font-semibold">Open Tool &rarr;</a>`;
-                if (c.items) html += c.items.map(it => typeof it === 'string' ? `<div>• ${window.CareerLense.escapeHtml(it)}</div>` : `<div>• <a href="${it.url||'#'}" class="font-semibold hover:underline">${window.CareerLense.escapeHtml(it.title||it.job_title||'')}</a> ${window.CareerLense.escapeHtml(it.company||it.company_name||'')}</div>`).join('');
-                html += `</div>`;
-            });
+        try {
+            const res = await fetch('/api/ai/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message})});
+            const d = await res.json();
+            const fmtReply = window.CareerLense.formatReplyHtml
+                ? window.CareerLense.formatReplyHtml(d.reply || d.error)
+                : window.CareerLense.escapeHtml(d.reply || d.error).replace(/\n/g,'<br>');
+            let html = `<div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 space-y-2 max-w-[90%]"><div>${fmtReply}</div>`;
+            if (d.cards?.length) {
+                d.cards.forEach(c => {
+                    html += `<div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><div class="font-bold text-brand-600 mb-1">${window.CareerLense.escapeHtml(c.title)}</div>`;
+                    if (c.content) html += `<pre class="whitespace-pre-wrap text-[11px] font-sans">${window.CareerLense.escapeHtml(c.content)}</pre>`;
+                    if (c.url) html += `<a href="${window.CareerLense.escapeHtml(c.url)}" class="text-brand-600 underline font-semibold">Open Tool &rarr;</a>`;
+                    if (c.items) html += c.items.map(it => typeof it === 'string' ? `<div>• ${window.CareerLense.escapeHtml(it)}</div>` : `<div>• <a href="${it.url||'#'}" class="font-semibold hover:underline">${window.CareerLense.escapeHtml(it.title||it.job_title||'')}</a> ${window.CareerLense.escapeHtml(it.company||it.company_name||'')}</div>`).join('');
+                    html += `</div>`;
+                });
+            }
+            html += `</div>`;
+            feed.innerHTML += html;
+            feed.scrollTop = feed.scrollHeight;
+        } finally {
+            agentInFlight = false;
+            if (submitBtn) submitBtn.disabled = false;
         }
-        html += `</div>`;
-        feed.innerHTML += html;
-        feed.scrollTop = feed.scrollHeight;
     }
 
     document.querySelectorAll('.agent-q').forEach(b => b.addEventListener('click', () => sendAgentPrompt(b.textContent)));

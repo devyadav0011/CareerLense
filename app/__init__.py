@@ -10,7 +10,8 @@ from .utils.security import get_csrf_token, verify_csrf_token
 
 
 def create_app(config_class=Config):
-    app = Flask(__name__)
+    instance_dir = getattr(config_class, 'INSTANCE_FOLDER', None)
+    app = Flask(__name__, instance_path=instance_dir) if instance_dir else Flask(__name__)
     app.config.from_object(config_class)
 
     os.makedirs(app.instance_path, exist_ok=True)

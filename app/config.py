@@ -19,7 +19,8 @@ class Config:
 
     # Core Flask & Security
     FLASK_ENV = os.getenv('FLASK_ENV', 'development').lower()
-    IS_PRODUCTION = FLASK_ENV == 'production'
+    IS_VERCEL = bool(os.getenv('VERCEL') or os.getenv('VERCEL_ENV'))
+    IS_PRODUCTION = FLASK_ENV == 'production' or os.getenv('VERCEL_ENV', '').lower() == 'production'
     SECRET_KEY = os.getenv('SECRET_KEY', 'careerlense-dev-only-change-in-production')
     TOKEN_ENCRYPTION_KEY = os.getenv('TOKEN_ENCRYPTION_KEY', '')
     APP_BASE_URL = os.getenv('APP_BASE_URL', 'https://careerlense.xyz').rstrip('/')
@@ -31,11 +32,23 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
     WTF_CSRF_ENABLED = _env_bool('WTF_CSRF_ENABLED', True)
 
+    # Writable runtime directories (Vercel serverless allows writes only under /tmp)
+    INSTANCE_FOLDER = '/tmp/careerlense/instance' if IS_VERCEL else None
+    _DEFAULT_SQLITE_DIR = INSTANCE_FOLDER if IS_VERCEL else os.path.join(root_dir, 'instance')
+
     # Database (SQLite default locally, PostgreSQL + pgvector supported via DATABASE_URL)
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        'DATABASE_URL',
-        f'sqlite:///{os.path.join(root_dir, "instance", "career_lense.db")}'
-    )
+    _RAW_DB_URL = (
+        os.getenv('DATABASE_URL')
+        or os.getenv('DATABASE_POSTGRES_URL')
+        or os.getenv('DATABASE_URL_POOLED')
+        or ''
+    ).strip()
+    if IS_VERCEL and (
+        not _RAW_DB_URL
+        or (_RAW_DB_URL.startswith('sqlite:///') and not _RAW_DB_URL.startswith('sqlite:////tmp'))
+    ):
+        _RAW_DB_URL = ''
+    SQLALCHEMY_DATABASE_URI = _RAW_DB_URL or f'sqlite:///{os.path.join(_DEFAULT_SQLITE_DIR, "career_lense.db")}'
     if SQLALCHEMY_DATABASE_URI.startswith('postgres://'):
         SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace('postgres://', 'postgresql://', 1)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -46,7 +59,7 @@ class Config:
     # Uploads
     MAX_UPLOAD_SIZE_MB = int(os.getenv('MAX_UPLOAD_SIZE_MB', 10))
     MAX_CONTENT_LENGTH = MAX_UPLOAD_SIZE_MB * 1024 * 1024
-    UPLOAD_FOLDER = os.path.join(root_dir, 'uploads')
+    UPLOAD_FOLDER = '/tmp/careerlense/uploads' if IS_VERCEL else os.path.join(root_dir, 'uploads')
     ALLOWED_EXTENSIONS = {'pdf', 'docx', 'txt', 'png', 'jpg', 'jpeg'}
     SESSION_TTL_SECONDS = int(os.getenv('SESSION_TTL_SECONDS', 86400))
 
@@ -156,6 +169,8 @@ class Config:
             not cls.SECRET_KEY or 'dev-only' in cls.SECRET_KEY or 'change-in-production' in cls.SECRET_KEY
         ):
             warnings.append('SECRET_KEY is using an insecure default in production.')
+        if cls.IS_VERCEL and not cls._RAW_DB_URL:
+            warnings.append('Vercel ephemeral /tmp SQLite active; configure DATABASE_URL for persistent storage.')
         if not cls.GEMINI_API_KEY and not cls.OPENAI_API_KEY:
             warnings.append('No external AI provider API key set; running with deterministic HeuristicFallbackProvider.')
         if not cls.RAZORPAY_KEY_ID or not cls.RAZORPAY_KEY_SECRET:

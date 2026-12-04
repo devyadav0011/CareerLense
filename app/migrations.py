@@ -1,4 +1,5 @@
 from sqlalchemy import inspect, text
+from sqlalchemy.exc import IntegrityError
 
 
 # Non-destructive column additions for legacy tables created in CareerLense v1
@@ -64,7 +65,9 @@ def run_migrations(app, db):
                             .replace('BOOLEAN NOT NULL DEFAULT 0', 'BOOLEAN NOT NULL DEFAULT FALSE')
                             .replace('BOOLEAN NOT NULL DEFAULT 1', 'BOOLEAN NOT NULL DEFAULT TRUE')
                         )
-                    conn.execute(text(f'ALTER TABLE {table_name} ADD COLUMN {col_name} {pg_def}'))
+                        conn.execute(text(f'ALTER TABLE {table_name} ADD COLUMN IF NOT EXISTS {col_name} {pg_def}'))
+                    else:
+                        conn.execute(text(f'ALTER TABLE {table_name} ADD COLUMN {col_name} {pg_def}'))
 
     db.create_all()
     _seed_defaults(app, db)
@@ -145,4 +148,8 @@ def _seed_defaults(app, db):
         changed = True
 
     if changed:
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            # Safe under concurrent serverless cold-start seeding
+            db.session.rollback()

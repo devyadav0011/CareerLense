@@ -21,6 +21,7 @@
                 </div>
                 <div class="flex flex-wrap gap-3 pt-2">
                     <a href="/api/profile/export" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Export All My Data (JSON)</a>
+                    <button type="button" id="deleteAccountBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">Delete Account &amp; Data</button>
                 </div>
             </div>`;
         workspaceRoot.appendChild(div);
@@ -33,6 +34,13 @@
         const res = await fetch('/api/auth/2fa/verify', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code: document.getElementById('totpVerifyInput').value})});
         const d = await res.json();
         window.CareerLense?.showToast(d.message || d.error, d.success ? 'success' : 'error');
+    });
+    document.getElementById('deleteAccountBtn')?.addEventListener('click', async () => {
+        if (!confirm('Permanently delete your CareerLense account and all stored profile, resume, and application records?')) return;
+        const res = await fetch('/api/profile/account', {method:'DELETE'});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.message || d.error, d.success ? 'success' : 'error');
+        if (d.success) setTimeout(() => { window.location.href = '/'; }, 600);
     });
 </script>
 {% endblock %}

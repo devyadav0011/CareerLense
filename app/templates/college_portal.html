@@ -34,8 +34,11 @@
 {% block scripts %}
 <script>
     async function loadCollege() {
+        const meRes = await fetch('/api/auth/me');
+        const me = await meRes.json();
+        if (!me.authenticated) { document.getElementById('colRegBox').classList.remove('hidden'); return; }
         const res = await fetch('/api/colleges/dashboard');
-        if (res.status === 401) { document.getElementById('colRegBox').classList.remove('hidden'); return; }
+        if (!res.ok) { document.getElementById('colRegBox').classList.remove('hidden'); return; }
         const d = await res.json();
         if (!d.has_college) { document.getElementById('colRegBox').classList.remove('hidden'); return; }
         document.getElementById('colDashBox').classList.remove('hidden');

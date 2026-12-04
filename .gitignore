@@ -12,3 +12,7 @@ uploads/*
 .DS_Store
 dist/
 build/
+
+.vercel
+.env*
+!.env.example

@@ -623,3 +623,31 @@ def test_portals_admin_rbac_pwa_and_sitemaps(client):
     for p in pages:
         resp = client.get(p)
         assert resp.status_code == 200, f'Page {p} returned {resp.status_code}'
+
+
+def test_vercel_tmp_paths_and_postgres_uri_rewrite(monkeypatch):
+    import importlib
+    import app.config as cfg_mod
+
+    try:
+        monkeypatch.setenv('VERCEL', '1')
+        monkeypatch.setenv('VERCEL_ENV', 'production')
+        monkeypatch.setenv('DATABASE_URL', 'postgres://user:pass@db.example:5432/careerlense')
+        importlib.reload(cfg_mod)
+        assert cfg_mod.Config.IS_VERCEL is True
+        assert cfg_mod.Config.IS_PRODUCTION is True
+        assert cfg_mod.Config.INSTANCE_FOLDER == '/tmp/careerlense/instance'
+        assert cfg_mod.Config.UPLOAD_FOLDER == '/tmp/careerlense/uploads'
+        assert cfg_mod.Config.SQLALCHEMY_DATABASE_URI == 'postgresql://user:pass@db.example:5432/careerlense'
+
+        monkeypatch.setenv('DATABASE_URL', 'sqlite:///career_lense.db')
+        importlib.reload(cfg_mod)
+        assert cfg_mod.Config.SQLALCHEMY_DATABASE_URI.startswith('sqlite:////tmp/careerlense/instance')
+        assert any('ephemeral /tmp SQLite' in w for w in cfg_mod.Config.validate())
+
+        monkeypatch.setenv('DATABASE_URL', '')
+        importlib.reload(cfg_mod)
+        assert cfg_mod.Config.SQLALCHEMY_DATABASE_URI.startswith('sqlite:////tmp/careerlense/instance')
+    finally:
+        monkeypatch.undo()
+        importlib.reload(cfg_mod)
