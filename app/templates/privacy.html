@@ -68,12 +68,12 @@
 
             <div>
                 <h2 class="text-base font-bold text-slate-900 dark:text-white mb-2">4. Data Retention and Deletion</h2>
-                <p>You can purge your temporary upload and session cache at any time using the "Delete Resume" or "Clear Session" buttons located in the user menu and the footer. Once cleared, the files are deleted immediately from local disk.</p>
+                <p>You can purge your temporary upload and session cache at any time using the "Delete Resume" or "Clear Session" buttons located in the user menu and the footer. Clearing a session removes its active résumé data. On Vercel, the original uploaded file is discarded after processing, and unsaved session data becomes inaccessible after 24 hours of inactivity.</p>
             </div>
 
             <div>
                 <h2 class="text-base font-bold text-slate-900 dark:text-white mb-2">5. Security Practices</h2>
-                <p>We enforce filename sanitization, file-extension whitelisting, upload file-size limits (10MB default), CSRF protection, and path traversal defenses across all backend endpoints.</p>
+                <p>We enforce filename sanitization, file-extension whitelisting, upload file-size limits ({{ max_upload_size_mb }} MB), CSRF protection, and path traversal defenses across all backend endpoints.</p>
             </div>
         </div>
 

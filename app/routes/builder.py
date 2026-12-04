@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, session, send_file
+from flask import Blueprint, request, jsonify, send_file
 from ..services.scorer import ResumeScorer
 from ..services.ats_checker import ATSChecker
 from ..services.pdf_service import PDFService
@@ -72,7 +72,7 @@ def update_builder():
     if not data:
         return jsonify({'error': 'No update data provided.'}), 400
 
-    curr = session.get('current_resume') or {'structured_data': {}}
+    curr = SessionStore.get_current_resume() or {'structured_data': {}}
     structured = curr.get('structured_data', {})
 
     section = data.get('section')
@@ -81,8 +81,7 @@ def update_builder():
     if section and content is not None:
         structured[section] = content
         curr['structured_data'] = structured
-        session['current_resume'] = curr
-        session.modified = True
+        SessionStore.set_current_resume(curr)
         return jsonify({'success': True, 'structured_data': structured})
 
     return jsonify({'error': 'Section and content required.'}), 400
@@ -92,7 +91,7 @@ def update_builder():
 def preview_builder():
     data = request.get_json() or {}
     template = data.get('template', 'modern')
-    structured = data.get('resume_data') or session.get('current_resume', {}).get('structured_data')
+    structured = data.get('resume_data') or (SessionStore.get_current_resume() or {}).get('structured_data')
 
     if not structured:
         return jsonify({'error': 'No resume data available for preview.'}), 400

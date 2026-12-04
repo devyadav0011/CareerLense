@@ -136,9 +136,10 @@
             return;
         }
 
-        const maxBytes = 10 * 1024 * 1024;
+        const maxMb = Number(document.getElementById('resumeFileInput')?.dataset.maxUploadSizeMb) || 10;
+        const maxBytes = maxMb * 1024 * 1024;
         if (file.size > maxBytes) {
-            window.CareerLense?.showToast('File size exceeds 10MB. Please upload a smaller file.', 'error');
+            window.CareerLense?.showToast(`File size exceeds ${maxMb} MB. Please upload a smaller file.`, 'error');
             return;
         }
 

@@ -149,3 +149,12 @@ class ResumeSuggestion(db.Model):
             'example_improvement': self.example_improvement,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
+
+
+class ResumeSession(db.Model):
+    """Short-lived anonymous résumé state shared across serverless instances."""
+    __tablename__ = 'resume_sessions'
+
+    sid = db.Column(db.String(32), primary_key=True)
+    payload = db.Column(db.JSON, nullable=False)
+    expires_at = db.Column(db.DateTime(timezone=True), nullable=False, index=True)
