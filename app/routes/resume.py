@@ -85,6 +85,9 @@ def upload_resume():
     except Exception as e:
         safe_remove_file(filepath)
         return jsonify({'error': f'Resume processing error: {str(e)}'}), 500
+    finally:
+        if current_app.config['ON_VERCEL']:
+            safe_remove_file(filepath)
 
 
 @resume_bp.route('/analyze', methods=['POST'])
