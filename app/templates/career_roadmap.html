@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}AI Skill Gap Analyzer &amp; Career Roadmap — CareerLense{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <h1 class="text-2xl sm:text-3xl font-extrabold">Skill Gap Analyzer &amp; Career Roadmap</h1>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <select id="rm_role" class="px-3 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <option>Software Engineer</option><option>Backend Engineer</option><option>Frontend Engineer</option>
+                    <option>Full-Stack Engineer</option><option>AI Engineer</option><option>Data Analyst</option>
+                </select>
+                <select id="rm_horizon" class="px-3 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <option value="30-day">30-Day Sprint</option><option value="60-day">60-Day Plan</option>
+                    <option value="90-day">90-Day Plan</option><option value="6-month" selected>6-Month Roadmap</option><option value="1-year">1-Year Roadmap</option>
+                </select>
+                <button type="button" id="genRoadmapBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Generate Roadmap</button>
+            </div>
+        </div>
+        <div id="roadmapResult" class="hidden space-y-4 text-xs"></div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.getElementById('genRoadmapBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/ai/career-roadmap', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({target_role: document.getElementById('rm_role').value, horizon: document.getElementById('rm_horizon').value})
+        });
+        const d = await res.json();
+        if (!d.success) return;
+        const rm = d.roadmap;
+        const box = document.getElementById('roadmapResult'); box.classList.remove('hidden');
+        box.innerHTML = `
+            <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border space-y-3">
+                <div class="font-bold text-base">${rm.target_role} (${rm.horizon})</div>
+                <div><strong>Existing Skills:</strong> ${(rm.existing_skills||[]).join(', ') || 'Update resume/profile to detect'}</div>
+                <div><strong>Priority Gaps:</strong> ${(rm.missing_skills||[]).join(', ')}</div>
+                <div class="space-y-3 pt-2">${rm.milestones.map(m => `
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border">
+                        <div class="font-bold">${m.phase} (${m.window}) — ${m.title}</div>
+                        <ul class="list-disc list-inside mt-1 text-slate-600 dark:text-slate-300">${m.tasks.map(t=>`<li>${t}</li>`).join('')}</ul>
+                    </div>
+                `).join('')}</div>
+                <div class="pt-2"><strong>Verified Learning Resources:</strong></div>
+                <div class="space-y-1">${rm.resources.map(r => r.resources.map(l=>`<div>• <a href="${l.url}" target="_blank" rel="noopener" class="text-brand-600 underline font-semibold">${l.title}</a> (${l.cost})</div>`).join('')).join('')}</div>
+            </div>`;
+    });
+</script>
+{% endblock %}

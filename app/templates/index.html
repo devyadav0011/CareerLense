@@ -1,14 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}CareerLense — Free AI Resume Builder, Resume Analyzer &amp; ATS Checker{% endblock %}
-
-{% block meta_description %}Build professional ATS-friendly resumes, analyze your resume quality score, test ATS readability, and match job descriptions for free with CareerLense.{% endblock %}
-
+{% block title %}CareerLense AI — Your Next Career. On Autopilot.{% endblock %}
+{% block meta_description %}Upload your resume, discover personalized opportunities, optimize your applications and let CareerLense AI simplify your job search while you focus on building your future.{% endblock %}
 {% block canonical_url %}<link rel="canonical" href="https://careerlense.xyz/">{% endblock %}
-
-{% block og_title %}<meta property="og:title" content="CareerLense — Free AI Resume Builder, Resume Analyzer &amp; ATS Checker">{% endblock %}
-{% block og_description %}<meta property="og:description" content="Build professional ATS-friendly resumes, analyze your resume quality score, test ATS readability, and match job descriptions for free with CareerLense.">{% endblock %}
-{% block og_url %}<meta property="og:url" content="https://careerlense.xyz/">{% endblock %}
 
 {% block structured_data %}
 <script type="application/ld+json">
@@ -19,65 +13,34 @@
       "@type": "Organization",
       "name": "CareerLense",
       "url": "https://careerlense.xyz/",
-      "logo": "https://careerlense.xyz/static/images/careerlense-logo.png",
-      "description": "Free AI-powered resume builder, resume analyzer, ATS checker, and job match platform."
-    },
-    {
-      "@type": "WebSite",
-      "name": "CareerLense",
-      "url": "https://careerlense.xyz/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://careerlense.xyz/resume-builder"
-      }
+      "logo": "https://careerlense.xyz/static/images/careerlense-logo.png"
     },
     {
       "@type": "SoftwareApplication",
-      "name": "CareerLense",
+      "name": "CareerLense AI",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web Browser",
       "url": "https://careerlense.xyz/",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "description": "Free AI-powered resume builder, PDF/DOCX resume analyzer, ATS readability score checker, and job match platform."
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "description": "AI-powered career development, resume optimization, verified job discovery, and authorized application automation platform."
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What is CareerLense?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "CareerLense is a free AI-powered career platform providing an interactive resume builder, PDF/DOCX resume analyzer, ATS readability scoring, job description matching, and AI bullet rewriter."
-          }
+          "name": "What is CareerLense AI?",
+          "acceptedAnswer": { "@type": "Answer", "text": "CareerLense AI is an AI career development and job automation platform combining resume building, ATS readability checks, semantic job matching, user-controlled Auto Apply, interview preparation, and placement prep." }
         },
         {
           "@type": "Question",
-          "name": "Is CareerLense completely free to use?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes, CareerLense core tools are 100% free with no login, subscription, or credit card required. You can build, analyze, and download your resumes anonymously."
-          }
+          "name": "Does AI Auto Apply invent experience or bypass CAPTCHAs?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Never. CareerLense AI strictly uses confirmed user profile information, never fabricates facts, never bypasses CAPTCHAs, and requires explicit opt-in and review where third-party portals lack authorized direct integrations." }
         },
         {
           "@type": "Question",
-          "name": "How does the Resume Analyzer evaluate resumes?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "CareerLense uses an intelligent multi-layer parser to evaluate content quality, detect technical and soft skills, measure ATS readability, evaluate formatting, and generate an estimated Resume Score out of 100."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does CareerLense store my resume permanently?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. Resumes are processed ephemerally in memory during your active browser session. Resumes are not stored permanently on our servers unless you explicitly create an account to save them."
-          }
+          "name": "Can I use CareerLense free without a paid plan?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The core Resume Builder, Resume Analyzer, ATS Checker, Job Discovery, Application Tracker, and 26 public career tools are free to start." }
         }
       ]
     }
@@ -87,451 +50,328 @@
 {% endblock %}
 
 {% block content %}
-<!-- Hero Section with Radial Glow -->
-<section class="relative overflow-hidden hero-glow pt-12 pb-20 lg:pt-20 lg:pb-32">
+<!-- 1. Hero Section with Interactive Product Preview -->
+<section class="relative overflow-hidden hero-glow pt-12 pb-16 lg:pt-20 lg:pb-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            
-            <!-- Hero Left: Copy & Actions -->
-            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                
-                <!-- Official Brand Identity & No-Login Badge -->
-                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
-                    <div class="inline-flex items-center bg-white dark:bg-white/95 px-3.5 py-1.5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-300">
-                        <img src="{{ logo_path }}" alt="CareerLense — See Your Career Clearly" width="180" height="40" class="h-11 sm:h-12 w-auto object-contain" />
-                    </div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-xs font-semibold text-brand-700 dark:text-brand-300 shadow-xs">
-                        <span class="flex h-2 w-2 relative">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                        </span>
-                        <span>No Login Required — 100% Free Core Features</span>
-                    </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-xs font-semibold text-brand-700 dark:text-brand-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>CareerLense AI 2.0 &bull; Learn. Build. Apply. Get Hired.</span>
                 </div>
 
-                <!-- Main Heading (SEO Target: Free AI Resume Builder & Career Platform) -->
-                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
-                    Free AI Resume Builder &amp; <br class="hidden sm:inline">
-                    <span class="gradient-text">Career Platform</span>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+                    Your Next Career. <br>
+                    <span class="gradient-text">On Autopilot.</span>
                 </h1>
 
-                <!-- Secondary Subheading -->
-                <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl font-normal leading-relaxed mx-auto lg:mx-0">
-                    <strong class="font-semibold text-slate-800 dark:text-slate-200">See Your Career Clearly. Build. Analyze. Improve.</strong><br>
-                    Build ATS-friendly resumes from scratch, check your resume score, test ATS readability, detect skill gaps, and rewrite bullet points with AI.
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                    Upload your resume, discover personalized opportunities, optimize your applications and let CareerLense AI simplify your job search while you focus on building your future.
                 </p>
 
-                <!-- Action Buttons -->
                 <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
-                    <a href="{{ url_for('main.builder') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 active:scale-95 shadow-lg shadow-brand-500/25 transition-all">
-                        <i data-lucide="file-plus" class="w-4 h-4"></i>
-                        Build My Resume
+                    <a href="{{ url_for('main.register') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 shadow-lg shadow-brand-500/20 transition-all">
+                        <i data-lucide="rocket" class="w-4 h-4"></i> Start for Free
                     </a>
-                    <a href="{{ url_for('main.analyzer') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-sm transition-all">
-                        <i data-lucide="upload-cloud" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
-                        Analyze My Resume
+                    <a href="{{ url_for('main.jobs_directory') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-xs transition-all">
+                        <i data-lucide="compass" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i> Explore Jobs
                     </a>
                 </div>
 
-                <!-- Trust Metrics / Privacy Highlights -->
-                <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-slate-500 dark:text-slate-400">
-                    <div class="flex items-center gap-1.5">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
-                        <span>Temporary Processing</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
-                        <span>Instant AI Feedback</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <i data-lucide="file-check-2" class="w-4 h-4 text-indigo-500"></i>
-                        <span>ATS-Style Readability</span>
-                    </div>
+                <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-5 text-xs text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i> Factual AI — Zero Fabrication</span>
+                    <span class="flex items-center gap-1.5"><i data-lucide="lock" class="w-4 h-4 text-indigo-500"></i> Consent-First Autopilot</span>
+                    <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-500"></i> 26 Free Tools Included</span>
                 </div>
             </div>
 
-            <!-- Hero Right: Interactive Dashboard Preview Card -->
-            <div class="lg:col-span-5 relative">
-                <div class="relative mx-auto max-w-md rounded-2xl glass-panel p-6 shadow-2xl border border-slate-200/80 dark:border-slate-800">
-                    
-                    <!-- Preview Card Header -->
-                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-4 mb-5">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-6 h-6 rounded-lg bg-white p-0.5 shadow-xs border border-slate-200 dark:border-slate-700 shrink-0">
-                                <img src="{{ icon_path }}" alt="CareerLense" class="w-full h-full object-contain" />
-                            </div>
-                            <span class="text-xs font-bold text-slate-700 dark:text-slate-300">CareerLense Score Preview</span>
+            <!-- Interactive Product Preview -->
+            <div class="lg:col-span-6">
+                <div class="rounded-3xl glass-panel p-5 sm:p-6 shadow-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-200 ml-1">CareerLense AI Workspace</span>
                         </div>
-                        <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                            Live Demo
-                        </span>
-                    </div>
-
-                    <!-- 4 Live Metric Preview Badges (Section 7 Spec) -->
-                    <div class="grid grid-cols-2 gap-3.5 mb-5">
-                        
-                        <!-- Resume Score: 82/100 -->
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-                            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">Resume Score</span>
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-3xl font-black text-brand-600 dark:text-brand-400">82</span>
-                                <span class="text-xs text-slate-400 font-bold">/ 100</span>
-                            </div>
-                            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Estimated Quality Score</span>
-                        </div>
-
-                        <!-- ATS Readability: 88% -->
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-                            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">ATS Readability</span>
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-3xl font-black text-indigo-600 dark:text-indigo-400">88</span>
-                                <span class="text-xs text-slate-400 font-bold">%</span>
-                            </div>
-                            <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">High Parse Confidence</span>
-                        </div>
-
-                        <!-- Job Match: 78% -->
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-                            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">Job Match</span>
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-3xl font-black text-violet-600 dark:text-violet-400">78</span>
-                                <span class="text-xs text-slate-400 font-bold">%</span>
-                            </div>
-                            <span class="text-[10px] text-violet-600 dark:text-violet-400 font-medium">Software Engineer Role</span>
-                        </div>
-
-                        <!-- Suggestions: 4 -->
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-                            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">Suggestions</span>
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-3xl font-black text-amber-500">4</span>
-                                <span class="text-xs text-slate-400 font-bold">Actionable</span>
-                            </div>
-                            <span class="text-[10px] text-amber-600 dark:text-amber-400 font-medium">Improve Weak Sections</span>
-                        </div>
-
-                    </div>
-
-                    <!-- Mini Live Highlights Box -->
-                    <div class="space-y-2 p-3.5 rounded-xl bg-white dark:bg-slate-800/40 border border-slate-100 dark:border-slate-700 text-xs">
-                        <div class="flex items-start gap-2">
-                            <span class="text-emerald-500 font-bold">✓</span>
-                            <span class="text-slate-700 dark:text-slate-300">Technical skills section clearly organized by stack.</span>
-                        </div>
-                        <div class="flex items-start gap-2">
-                            <span class="text-amber-500 font-bold">⚠</span>
-                            <span class="text-slate-700 dark:text-slate-300">Project descriptions would benefit from measurable outcomes.</span>
-                        </div>
-                        <div class="flex items-start gap-2">
-                            <span class="text-rose-500 font-bold">✕</span>
-                            <span class="text-slate-700 dark:text-slate-300">Target job keyword 'Docker' not detected in resume.</span>
+                        <div class="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-[11px] font-semibold">
+                            <button type="button" data-preview-tab="match" class="hero-preview-tab px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow-xs">Match Engine</button>
+                            <button type="button" data-preview-tab="autopilot" class="hero-preview-tab px-2.5 py-1 rounded-md text-slate-500">Auto Apply</button>
+                            <button type="button" data-preview-tab="ats" class="hero-preview-tab px-2.5 py-1 rounded-md text-slate-500">ATS Check</button>
                         </div>
                     </div>
 
-                    <!-- Mini Action footer -->
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                        <span class="text-slate-400">Ready to test your resume?</span>
-                        <a href="{{ url_for('main.analyzer') }}" class="font-bold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
-                            Analyze Now <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                        </a>
+                    <div id="previewTabMatch" class="space-y-3 text-xs">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Match Weight</div>
+                                <div class="text-xl font-black text-brand-600 dark:text-brand-400">35%</div>
+                                <div class="text-[10px] text-slate-500">Skills Alignment</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Eligibility</div>
+                                <div class="text-xl font-black text-emerald-600 dark:text-emerald-400">Gated</div>
+                                <div class="text-[10px] text-slate-500">Mandatory Check</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Formats</div>
+                                <div class="text-xl font-black text-indigo-600 dark:text-indigo-400">PDF/DOCX</div>
+                                <div class="text-[10px] text-slate-500">+ TXT &amp; OCR</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Free Tools</div>
+                                <div class="text-xl font-black text-blue-600 dark:text-blue-400">{{ platform_metrics.tools_count }}</div>
+                                <div class="text-[10px] text-slate-500">Instant Access</div>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700 space-y-2">
+                            <div class="font-semibold text-slate-800 dark:text-slate-100">Explainable Compatibility Breakdown (Configurable Weights)</div>
+                            <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                                <div class="flex justify-between"><span>Skills Compatibility</span><span class="font-bold">35%</span></div>
+                                <div class="flex justify-between"><span>Experience Match</span><span class="font-bold">20%</span></div>
+                                <div class="flex justify-between"><span>Role Preference</span><span class="font-bold">15%</span></div>
+                                <div class="flex justify-between"><span>Education &amp; Location</span><span class="font-bold">20%</span></div>
+                            </div>
+                        </div>
                     </div>
 
+                    <div id="previewTabAutopilot" class="hidden space-y-3 text-xs">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700 space-y-2">
+                            <div class="font-bold text-slate-900 dark:text-white">3 User-Controlled Application Modes</div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Manual Apply (AI prepares package), Smart Apply (AI pre-fills &amp; you review), and Authorized Autopilot (submits only via authorized direct channels with idempotency keys &amp; receipts).</p>
+                        </div>
+                    </div>
+
+                    <div id="previewTabAts" class="hidden space-y-3 text-xs">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700 space-y-2">
+                            <div class="font-bold text-slate-900 dark:text-white">ATS Readability &amp; Confidence Indicators</div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Verifies text extractability, standard headings, contact parsing, action verbs, and optional job description keyword overlap — with zero fabricated claims.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
-
         </div>
     </div>
 </section>
 
-<!-- 8 Core Features Grid (Section 8 Spec) -->
-<section class="py-20 bg-white dark:bg-slate-900 border-y border-slate-200/80 dark:border-slate-800">
+<!-- 2. Resume Upload & Instant Analysis Entry Point -->
+<section class="py-12 bg-white dark:bg-slate-900 border-y border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="p-6 sm:p-8 rounded-3xl bg-slate-50 dark:bg-slate-950/60 border-2 border-dashed border-brand-300 dark:border-brand-800 text-center space-y-4">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Instant Resume Analysis — Drop PDF, DOCX, TXT, or Image</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Get structured extraction with field confidence indicators, quality score, and ATS readability feedback in seconds.</p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <a href="{{ url_for('main.analyzer') }}" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-sm">Upload Resume Now</a>
+                <a href="{{ url_for('main.builder') }}" class="px-5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">Build from Scratch</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. How CareerLense AI Works -->
+<section class="py-16 bg-slate-50 dark:bg-slate-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Comprehensive Career Suite</span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">
-                Everything You Need to Land Interviews
-            </h2>
-            <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-3">
-                CareerLense combines intelligent parsing, transparent scoring, and actionable AI rewrites to help your resume stand out.
-            </p>
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Workflow</span>
+            <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">How CareerLense AI Works</h2>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            <!-- Card 1: AI Resume Analyzer -->
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-lg transition-all group">
-                <div class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-900/60 text-brand-600 dark:text-brand-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <i data-lucide="scan-line" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">AI Resume Analyzer</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    Upload your PDF or DOCX file to extract structured fields, detect contact details, and pinpoint weaknesses.
-                </p>
-                <a href="{{ url_for('main.analyzer') }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
-                    Upload resume <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </a>
-            </div>
-
-            <!-- Card 2: Resume Builder -->
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-lg transition-all group">
-                <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <i data-lucide="layout-template" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Resume Builder</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    Craft a professional resume from scratch with real-time A4 preview, tag-based skills, and instant template switching.
-                </p>
-                <a href="{{ url_for('main.builder') }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
-                    Start building <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </a>
-            </div>
-
-            <!-- Card 3: Resume Score -->
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-lg transition-all group">
-                <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <i data-lucide="gauge" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Resume Score</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    Transparent 0-100 quality scoring weighted across Content, Skills, Projects, Experience, and Completeness.
-                </p>
-                <a href="{{ url_for('main.analyzer') }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
-                    Check your score <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </a>
-            </div>
-
-            <!-- Card 4: ATS-Style Checker -->
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-lg transition-all group">
-                <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <i data-lucide="check-check" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">ATS-Style Checker</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    Verify standard headings, contact clarity, encoding, and layout simplicity before applying to enterprise portals.
-                </p>
-                <a href="{{ url_for('main.analyzer') }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
-                    Verify readability <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </a>
-            </div>
-
-            <!-- Card 5: Job Matcher -->
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-lg transition-all group">
-                <div class="w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/60 text-violet-600 dark:text-violet-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <i data-lucide="crosshair" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Job Matcher</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    Paste any target job description to measure relevance, evaluate requirements, and identify top improvements.
-                </p>
-                <a href="{{ url_for('main.job_matcher') }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
-                    Compare with job <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </a>
-            </div>
-
-            <!-- Card 6: Skill Gap Analysis -->
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-lg transition-all group">
-                <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <i data-lucide="sparkle" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Skill Gap Analysis</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    Distinguish matched skills (✓) from missing keywords (⚠) so you can tailor your profile ethically and accurately.
-                </p>
-                <a href="{{ url_for('main.job_matcher') }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
-                    Analyze gaps <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </a>
-            </div>
-
-            <!-- Card 7: AI Resume Rewriter -->
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-lg transition-all group">
-                <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <i data-lucide="wand-2" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">AI Resume Rewriter</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    Rewrite bullet points in 6 distinct modes: Professional, Concise, Technical, Entry-Level, Impact-Focused, and ATS-Friendly.
-                </p>
-                <a href="{{ url_for('main.improver') }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
-                    Rewrite sections <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </a>
-            </div>
-
-            <!-- Card 8: PDF & Report Export -->
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 hover:shadow-lg transition-all group">
-                <div class="w-12 h-12 rounded-xl bg-cyan-100 dark:bg-cyan-900/60 text-cyan-600 dark:text-cyan-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <i data-lucide="file-down" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">PDF &amp; Report Export</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    Download clean A4 resumes and detailed multi-page PDF analysis reports with clickable links and charts.
-                </p>
-                <a href="{{ url_for('main.builder') }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
-                    Export resume <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </a>
-            </div>
-
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-xs">
+            <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2"><span class="w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center">1</span><h3 class="font-bold text-sm">Create Smart Profile</h3><p class="text-slate-500 dark:text-slate-400">Upload a resume or complete guided onboarding to confirm your AI Career Twin.</p></div>
+            <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2"><span class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center">2</span><h3 class="font-bold text-sm">Discover &amp; Match</h3><p class="text-slate-500 dark:text-slate-400">Semantic search finds verified jobs &amp; internships with eligibility checks first.</p></div>
+            <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2"><span class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center">3</span><h3 class="font-bold text-sm">Tailor &amp; Auto Apply</h3><p class="text-slate-500 dark:text-slate-400">Prepare tailored resume versions, cover letters, and track states in Kanban.</p></div>
+            <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2"><span class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center">4</span><h3 class="font-bold text-sm">Prepare &amp; Get Hired</h3><p class="text-slate-500 dark:text-slate-400">Practice with AI Interview Coach, Career Academy, and skill gap roadmaps.</p></div>
         </div>
     </div>
 </section>
 
-<!-- Visual 4-Step Workflow (Section 9 Spec) -->
-<section class="py-20 bg-slate-50 dark:bg-slate-950">
+<!-- 4. AI-Powered Feature Showcase -->
+<section class="py-16 bg-white dark:bg-slate-900 border-y border-slate-200/80 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Streamlined Process</span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">
-                How CareerLense Works
-            </h2>
-            <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-3">
-                From rough draft to polished, job-tailored resume in 4 simple steps without logging in.
-            </p>
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white">Complete Career Operating System</h2>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
-            
-            <!-- Step 1 -->
-            <div class="relative p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-                <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-black text-sm flex items-center justify-center mx-auto mb-4 shadow-md shadow-brand-500/30">
-                    1
-                </div>
-                <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1.5">Upload or Build</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Upload your current PDF/DOCX or use our interactive builder to input your education, skills, and projects.
-                </p>
-            </div>
-
-            <!-- Step 2 -->
-            <div class="relative p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-                <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-black text-sm flex items-center justify-center mx-auto mb-4 shadow-md shadow-indigo-500/30">
-                    2
-                </div>
-                <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1.5">AI Analyzes &amp; Scores</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Our multi-layer parser evaluates content quality, detects strengths, checks ATS readability, and computes your score.
-                </p>
-            </div>
-
-            <!-- Step 3 -->
-            <div class="relative p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-                <div class="w-10 h-10 rounded-full bg-violet-600 text-white font-black text-sm flex items-center justify-center mx-auto mb-4 shadow-md shadow-violet-500/30">
-                    3
-                </div>
-                <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1.5">Improve &amp; Match</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Rewrite vague bullets with AI and compare your profile against specific job postings to discover skill gaps.
-                </p>
-            </div>
-
-            <!-- Step 4 -->
-            <div class="relative p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-                <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-black text-sm flex items-center justify-center mx-auto mb-4 shadow-md shadow-emerald-500/30">
-                    4
-                </div>
-                <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1.5">Download &amp; Apply</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Export your clean, ATS-compliant PDF resume and analysis report instantly. Print or submit with confidence.
-                </p>
-            </div>
-
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-xs">
+            <a href="/resume-builder" class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 hover:border-brand-500 transition-all"><h3 class="font-bold text-base mb-1.5">AI Resume Builder &amp; Tailor</h3><p class="text-slate-500 dark:text-slate-400">4 ATS-friendly templates, live preview, PDF/DOCX export, and truthful JD tailoring.</p></a>
+            <a href="/jobs" class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 hover:border-brand-500 transition-all"><h3 class="font-bold text-base mb-1.5">Semantic Job Discovery</h3><p class="text-slate-500 dark:text-slate-400">Search Greenhouse, Lever, direct employer &amp; NIMBLUX feeds with scam risk detection.</p></a>
+            <a href="/auto-apply" class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 hover:border-brand-500 transition-all"><h3 class="font-bold text-base mb-1.5">AI Auto Apply &amp; Tracker</h3><p class="text-slate-500 dark:text-slate-400">16-state application pipeline, idempotency deduplication, Kanban/Table/Calendar views.</p></a>
+            <a href="/interview-coach" class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 hover:border-brand-500 transition-all"><h3 class="font-bold text-base mb-1.5">AI Interview Coach</h3><p class="text-slate-500 dark:text-slate-400">Interactive Technical, HR, Behavioral, Coding &amp; System Design mock interviews.</p></a>
+            <a href="/academy" class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 hover:border-brand-500 transition-all"><h3 class="font-bold text-base mb-1.5">CareerLense Academy</h3><p class="text-slate-500 dark:text-slate-400">19 CS &amp; placement prep modules, daily coding sandbox, aptitude quizzes &amp; streaks.</p></a>
+            <a href="/agent" class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 hover:border-brand-500 transition-all"><h3 class="font-bold text-base mb-1.5">CareerLense AI Agent</h3><p class="text-slate-500 dark:text-slate-400">Tool-calling assistant with audit logs, prompt injection shields &amp; action approvals.</p></a>
         </div>
-
-        <!-- Flow line diagram -->
-        <div class="mt-12 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center max-w-2xl mx-auto shadow-sm">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest block mb-2">Standard User Flow</span>
-            <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
-                <span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg">Upload Resume</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
-                <span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg">Analyze</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
-                <span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg">Score</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
-                <span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg">Improve</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
-                <span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg">Match Job</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
-                <span class="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 rounded-lg font-bold">Download</span>
-            </div>
-        </div>
-
     </div>
 </section>
 
-<!-- Frequently Asked Questions Section (Matches JSON-LD Schema) -->
-<section class="py-16 bg-slate-50 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div class="text-center space-y-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Common Questions</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                Frequently Asked Questions
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                Everything you need to know about building, analyzing, and improving your resume with CareerLense.
-            </p>
+<!-- 5 & 6. Personalized Job Matching & Latest Verified Jobs -->
+<section class="py-16 bg-slate-50 dark:bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Live Database Feed</span>
+                <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Latest Verified Opportunities</h2>
+            </div>
+            <a href="{{ url_for('main.jobs_directory') }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">Browse All Jobs &rarr;</a>
         </div>
 
+        {% if latest_jobs %}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {% for job in latest_jobs %}
+            <a href="/jobs/{{ job.slug }}" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-500 transition-all space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-semibold">{{ job.work_mode|capitalize }}</span>
+                    <span class="text-slate-400">{{ job.category.replace('_', ' ')|title }}</span>
+                </div>
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white">{{ job.title }}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ job.company_name }} &bull; {{ job.location_normalized or 'Remote' }}</p>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+            <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">No external listings synced yet in this environment.</p>
+            <p class="text-xs text-slate-500 max-w-xl mx-auto">CareerLense never displays fabricated job postings. Sync an authorized Greenhouse/Lever feed, post directly via CareerLense Hire, or use our Job Matcher with any job description.</p>
+            <div class="flex justify-center gap-3 pt-1">
+                <a href="/jobs" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Open Job Discovery</a>
+                <a href="/job-matcher" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Paste JD in Matcher</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- 7, 8, 9, 10. Templates, Auto Apply, Interview Prep, Free Tools -->
+<section class="py-16 bg-white dark:bg-slate-900 border-y border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
+        <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 space-y-3">
+            <h3 class="font-bold text-base">Resume Templates</h3>
+            <p class="text-slate-500 dark:text-slate-400">Modern, Minimal, Professional, and Student templates built with selectable text order.</p>
+            <a href="/resume-templates" class="inline-block font-bold text-brand-600 dark:text-brand-400 hover:underline">Preview Templates &rarr;</a>
+        </div>
+        <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 space-y-3">
+            <h3 class="font-bold text-base">AI Auto Apply</h3>
+            <p class="text-slate-500 dark:text-slate-400">Opt-in application engine with duplicate prevention, approval queues, and receipts.</p>
+            <a href="/ai-auto-apply" class="inline-block font-bold text-brand-600 dark:text-brand-400 hover:underline">Learn How It Works &rarr;</a>
+        </div>
+        <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 space-y-3">
+            <h3 class="font-bold text-base">Interview Coaching</h3>
+            <p class="text-slate-500 dark:text-slate-400">Text &amp; browser-voice mock interviews with structured accuracy and clarity scoring.</p>
+            <a href="/interview-preparation" class="inline-block font-bold text-brand-600 dark:text-brand-400 hover:underline">Start Practice &rarr;</a>
+        </div>
+        <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 space-y-3">
+            <h3 class="font-bold text-base">26 Free Career Tools</h3>
+            <p class="text-slate-500 dark:text-slate-400">CTC-to-in-hand estimator, CGPA %, salary hike, offer comparison, README &amp; bio tools.</p>
+            <a href="/tools" class="inline-block font-bold text-brand-600 dark:text-brand-400 hover:underline">Explore Free Tools &rarr;</a>
+        </div>
+    </div>
+</section>
+
+<!-- 11 & 12. Students, Professionals, Employers & Colleges -->
+<section class="py-16 bg-slate-50 dark:bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">CareerLense Hire</span>
+            <h2 class="text-2xl font-bold">For Employers &amp; Hiring Teams</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Publish verified roles, configure application screening questions, search opted-in talent, and manage pipelines without opaque black-box auto-rejections.</p>
+            <a href="/for-employers" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Open Employer Portal</a>
+        </div>
+        <div class="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">CareerLense Campus</span>
+            <h2 class="text-2xl font-bold">For Colleges &amp; Placement Cells</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Run placement drives with CGPA/backlog eligibility rules, department readiness analytics, and consent-based student data exports.</p>
+            <a href="/for-colleges" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Open Campus Portal</a>
+        </div>
+    </div>
+</section>
+
+<!-- 14. Transparent Pricing Plans -->
+<section class="py-16 bg-white dark:bg-slate-900 border-y border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="text-center max-w-xl mx-auto space-y-2">
+            <h2 class="text-3xl font-extrabold">Simple, Transparent Pricing</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Start free without a credit card. Upgrade only when you want higher AI automation limits.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-4">
+                <div><h3 class="font-bold text-lg">Free</h3><div class="text-3xl font-black mt-1">&#8377;0</div></div>
+                <ul class="space-y-2 text-slate-600 dark:text-slate-300"><li>&#10003; Resume Builder &amp; PDF/DOCX Export</li><li>&#10003; Job Discovery &amp; Basic Matching</li><li>&#10003; Application Tracker &amp; 26 Free Tools</li></ul>
+                <a href="/register" class="block text-center py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">Start Free</a>
+            </div>
+            <div class="p-6 rounded-2xl bg-brand-50/70 dark:bg-brand-950/40 border-2 border-brand-500 space-y-4">
+                <div><span class="px-2 py-0.5 rounded-full bg-brand-600 text-white text-[10px] font-bold">Most Popular</span><h3 class="font-bold text-lg mt-1">Pro</h3><div class="text-3xl font-black mt-1">&#8377;199<span class="text-xs font-normal text-slate-500">/month</span></div></div>
+                <ul class="space-y-2 text-slate-700 dark:text-slate-200"><li>&#10003; Resume Tailoring &amp; Cover Letters</li><li>&#10003; Smart Apply &amp; 250 AI Credits/mo</li><li>&#10003; Interview Prep &amp; Advanced ATS</li></ul>
+                <a href="/pricing" class="block text-center py-2.5 rounded-xl bg-brand-600 text-white font-bold">Choose Pro</a>
+            </div>
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-4">
+                <div><h3 class="font-bold text-lg">Elite</h3><div class="text-3xl font-black mt-1">&#8377;499<span class="text-xs font-normal text-slate-500">/month</span></div></div>
+                <ul class="space-y-2 text-slate-600 dark:text-slate-300"><li>&#10003; Authorized AI Autopilot &amp; 1,000 Credits</li><li>&#10003; Voice Mock Interviews</li><li>&#10003; Career Roadmaps &amp; Analytics</li></ul>
+                <a href="/pricing" class="block text-center py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold">Choose Elite</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 15 & 16. FAQ & Newsletter -->
+<section class="py-16 bg-slate-50 dark:bg-slate-950">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="space-y-3">
-            <details class="group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer" open>
-                <summary class="font-bold text-sm text-slate-900 dark:text-white flex items-center justify-between list-none">
-                    <span>What is CareerLense?</span>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                </summary>
-                <p class="mt-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    CareerLense is a free AI-powered career platform providing an interactive resume builder, PDF/DOCX resume analyzer, ATS readability scoring, job description matching, and AI bullet rewriter.
-                </p>
+            <h2 class="text-2xl font-extrabold text-center mb-6">Frequently Asked Questions</h2>
+            <details class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" open>
+                <summary class="font-bold text-sm cursor-pointer">How does CareerLense AI keep Auto Apply safe and accurate?</summary>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Autopilot requires explicit opt-in, only submits via authorized integrations, uses idempotency keys to avoid duplicates, and asks for human input on unknown questions or legal declarations.</p>
             </details>
+            <details class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <summary class="font-bold text-sm cursor-pointer">Are my resumes private?</summary>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Yes. Private resumes and profiles are never indexed by search engines or used for public AI training without explicit consent, and you can export or delete your account anytime.</p>
+            </details>
+        </div>
 
-            <details class="group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
-                <summary class="font-bold text-sm text-slate-900 dark:text-white flex items-center justify-between list-none">
-                    <span>Is CareerLense completely free to use?</span>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                </summary>
-                <p class="mt-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Yes, CareerLense core tools are 100% free with no login, subscription, or credit card required. You can build, analyze, and download your resumes anonymously.
-                </p>
-            </details>
-
-            <details class="group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
-                <summary class="font-bold text-sm text-slate-900 dark:text-white flex items-center justify-between list-none">
-                    <span>How does the Resume Analyzer evaluate resumes?</span>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                </summary>
-                <p class="mt-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    CareerLense uses an intelligent multi-layer parser to evaluate content quality, detect technical and soft skills, measure ATS readability, evaluate formatting, and generate an estimated Resume Score out of 100.
-                </p>
-            </details>
-
-            <details class="group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer">
-                <summary class="font-bold text-sm text-slate-900 dark:text-white flex items-center justify-between list-none">
-                    <span>Does CareerLense store my resume permanently?</span>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-                </summary>
-                <p class="mt-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    No. Resumes are processed ephemerally in memory during your active browser session. Resumes are not stored permanently on our servers unless you explicitly create an account to save them.
-                </p>
-            </details>
+        <!-- Newsletter -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-4">
+            <h3 class="text-lg font-bold">CareerLense Weekly Career Digest</h3>
+            <p class="text-xs text-slate-500">Practical engineering interview tips, resume insights, and verified hiring trends.</p>
+            <form id="newsletterForm" class="max-w-md mx-auto flex gap-2">
+                <input type="email" id="newsletterEmail" required placeholder="you@example.com" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Subscribe</button>
+            </form>
         </div>
     </div>
 </section>
 
-<!-- Call to Action Banner -->
-<section class="py-16 bg-gradient-to-br from-brand-900 via-indigo-950 to-navy-950 text-white relative overflow-hidden">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
-        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            See Your Career Clearly Today
-        </h2>
-        <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-            No signup. No paywalls. Upload your resume or build one now and get instant feedback in seconds.
-        </p>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-            <a href="{{ url_for('main.builder') }}" class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-bold text-sm bg-white text-brand-900 hover:bg-slate-100 shadow-xl transition-all">
-                Build My Resume
-            </a>
-            <a href="{{ url_for('main.analyzer') }}" class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-bold text-sm bg-brand-700 hover:bg-brand-600 text-white border border-brand-500/30 transition-all">
-                Analyze My Resume
-            </a>
+<!-- 17. Final Conversion CTA -->
+<section class="py-14 bg-gradient-to-br from-brand-900 via-indigo-950 to-navy-950 text-white text-center px-4">
+    <div class="max-w-3xl mx-auto space-y-5">
+        <h2 class="text-3xl font-extrabold">Ready to Put Your Job Search on Autopilot?</h2>
+        <p class="text-sm text-slate-300">Start free today — build your resume, match verified roles, and track every step clearly.</p>
+        <div class="flex flex-wrap justify-center gap-3">
+            <a href="/register" class="px-6 py-3 rounded-xl bg-white text-brand-900 text-xs font-bold">Start for Free</a>
+            <a href="/jobs" class="px-6 py-3 rounded-xl bg-brand-700 text-white text-xs font-bold border border-brand-500/40">Explore Jobs</a>
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll('.hero-preview-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.hero-preview-tab').forEach(b => b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-brand-600', 'dark:text-white', 'shadow-xs'));
+            btn.classList.add('bg-white', 'dark:bg-slate-700', 'text-brand-600', 'dark:text-white', 'shadow-xs');
+            const tab = btn.dataset.previewTab;
+            document.getElementById('previewTabMatch').classList.toggle('hidden', tab !== 'match');
+            document.getElementById('previewTabAutopilot').classList.toggle('hidden', tab !== 'autopilot');
+            document.getElementById('previewTabAts').classList.toggle('hidden', tab !== 'ats');
+        });
+    });
+
+    document.getElementById('newsletterForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('newsletterEmail').value.trim();
+        const res = await fetch('/api/newsletter/subscribe', {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email})
+        });
+        const data = await res.json();
+        window.CareerLense?.showToast(data.message || data.error, data.success ? 'success' : 'error');
+        if (data.success) document.getElementById('newsletterEmail').value = '';
+    });
+</script>
 {% endblock %}

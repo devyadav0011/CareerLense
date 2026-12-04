@@ -131,8 +131,8 @@
 
     function handleFileSelected(file) {
         const ext = file.name.split('.').pop().toLowerCase();
-        if (!['pdf', 'docx'].includes(ext)) {
-            window.CareerLense?.showToast('Invalid file format. Please upload a .pdf or .docx file.', 'error');
+        if (!['pdf', 'docx', 'txt', 'png', 'jpg', 'jpeg'].includes(ext)) {
+            window.CareerLense?.showToast('Invalid file format. Supported: PDF, DOCX, TXT, PNG, JPG.', 'error');
             return;
         }
 

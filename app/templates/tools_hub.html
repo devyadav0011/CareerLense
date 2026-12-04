@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}26 Free AI Career, Resume &amp; Salary Tools — CareerLense{% endblock %}
+{% block meta_description %}Try 26 free public career tools with no login required: CTC to In-Hand Salary Estimator, CGPA to Percentage Calculator, Salary Hike, Offer Compare, Keyword Checker, Cover Letter Generator &amp; more.{% endblock %}
+
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-7xl mx-auto space-y-10">
+        <div class="text-center max-w-3xl mx-auto space-y-2">
+            <h1 class="text-3xl sm:text-4xl font-extrabold">26 Free Public Career &amp; Salary Tools</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Try core calculators, checkers, and generators immediately without creating an account.</p>
+        </div>
+
+        <!-- Interactive Workbench -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4 text-xs">
+                <h2 class="font-bold text-base">Indian CTC to In-Hand Salary Estimator</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block font-semibold mb-1">Annual CTC (&#8377;)</label><input type="number" id="c_ctc" value="1200000" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">Tax Regime</label><select id="c_regime" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"><option value="new">New Regime</option><option value="old">Old Regime</option></select></div>
+                    <div><label class="block font-semibold mb-1">Variable Bonus (%)</label><input type="number" id="c_bonus" value="10" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div class="flex items-end"><button type="button" id="calcInhandBtn" class="w-full py-2 rounded-xl bg-brand-600 text-white font-bold">Estimate In-Hand</button></div>
+                </div>
+                <div id="inhandResult" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hidden"></div>
+
+                <hr class="border-slate-200 dark:border-slate-800">
+                <h2 class="font-bold text-base">CGPA to Percentage Calculator</h2>
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="number" step="0.01" id="cgpaVal" value="8.5" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <select id="cgpaFormula" class="px-2 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                        <option value="cbse_9_5">CBSE / AICTE (× 9.5)</option>
+                        <option value="vtu">VTU ((CGPA−0.75)×10)</option>
+                        <option value="mumbai">Mumbai Univ</option>
+                        <option value="direct_10">10-Point (× 10)</option>
+                        <option value="us_4_scale">US 4.0 Scale</option>
+                    </select>
+                    <button type="button" id="calcCgpaBtn" class="py-2 rounded-xl bg-indigo-600 text-white font-bold">Convert</button>
+                </div>
+                <div id="cgpaResult" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hidden"></div>
+            </div>
+
+            <div class="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-2.5">
+                        <h2 class="font-bold text-base">Salary Hike Calculator</h2>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="sh_curr" placeholder="Current CTC" value="800000" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                            <input type="number" id="sh_new" placeholder="New Offer CTC" value="1200000" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                        </div>
+                        <button type="button" id="calcHikeBtn" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">Calculate Hike %</button>
+                        <div id="hikeResult" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hidden"></div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h2 class="font-bold text-base">Internship Stipend Calculator</h2>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="st_mo" placeholder="Monthly Stipend" value="25000" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                            <input type="number" id="st_dur" placeholder="Months" value="6" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                        </div>
+                        <button type="button" id="calcStipendBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Calculate Total</button>
+                        <div id="stipendResult" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hidden"></div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 dark:border-slate-800">
+                <h2 class="font-bold text-base">Instant Resume Keyword &amp; Grammar Checker</h2>
+                <textarea id="tc_text" rows="3" placeholder="Paste resume bullets or summary..." class="w-full p-3 rounded-xl border bg-slate-50 dark:bg-slate-800"></textarea>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="checkGrammarBtn" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold">Check Grammar &amp; Readability</button>
+                    <button type="button" id="checkJdBtn" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">Analyze as Job Description</button>
+                </div>
+                <div id="textCheckResult" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hidden"></div>
+            </div>
+        </div>
+
+        <!-- Full 26 Tools Catalog -->
+        <div class="space-y-4">
+            <h2 class="text-xl font-bold">All 26 Public Tools</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                {% for t in tools %}
+                <a href="{{ t.url }}" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-500 transition-all space-y-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600">{{ t.category }}</span>
+                    <div class="font-bold text-sm text-slate-900 dark:text-white">{{ t.name }}</div>
+                    <p class="text-slate-500 dark:text-slate-400">{{ t.description }}</p>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('calcInhandBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/tools/calculate/ctc-inhand', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({annual_ctc: document.getElementById('c_ctc').value, regime: document.getElementById('c_regime').value, variable_bonus_pct: document.getElementById('c_bonus').value})
+        });
+        const d = await res.json();
+        const box = document.getElementById('inhandResult'); box.classList.remove('hidden');
+        if (d.success) box.innerHTML = `<strong>Est. Monthly In-Hand: &#8377;${d.result.estimated_monthly_inhand.toLocaleString()}</strong><div class="text-[11px] text-slate-500 mt-1">Annual Tax: &#8377;${d.result.estimated_annual_tax.toLocaleString()} &bull; ${d.result.assumptions[0]}</div>`;
+        else box.textContent = d.error;
+    });
+    document.getElementById('calcCgpaBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/tools/calculate/cgpa', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({cgpa: document.getElementById('cgpaVal').value, formula: document.getElementById('cgpaFormula').value})
+        });
+        const d = await res.json();
+        const box = document.getElementById('cgpaResult'); box.classList.remove('hidden');
+        box.innerHTML = d.success ? `<strong>${d.result.percentage}%</strong> (${d.result.formula_name})` : d.error;
+    });
+    document.getElementById('calcHikeBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/tools/calculate/salary-hike', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({current_ctc: document.getElementById('sh_curr').value, new_ctc: document.getElementById('sh_new').value})
+        });
+        const d = await res.json();
+        const box = document.getElementById('hikeResult'); box.classList.remove('hidden');
+        box.innerHTML = d.success ? `<strong>${d.result.hike_percentage}% Hike</strong> (+&#8377;${d.result.monthly_gross_change.toLocaleString()}/month)` : d.error;
+    });
+    document.getElementById('calcStipendBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/tools/calculate/stipend', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({monthly_stipend: document.getElementById('st_mo').value, duration_months: document.getElementById('st_dur').value})
+        });
+        const d = await res.json();
+        const box = document.getElementById('stipendResult'); box.classList.remove('hidden');
+        box.innerHTML = d.success ? `<strong>Total: &#8377;${d.result.total_stipend.toLocaleString()}</strong> (~&#8377;${d.result.effective_hourly_rate}/hr)` : d.error;
+    });
+    document.getElementById('checkGrammarBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/tools/text-check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tool:'grammar-check', text: document.getElementById('tc_text').value})});
+        const d = await res.json();
+        const box = document.getElementById('textCheckResult'); box.classList.remove('hidden');
+        box.innerHTML = d.success ? `<strong>Readability: ${d.readability_score}/100</strong><div>${(d.grammar_issues||['No obvious issues!']).join(' ')}</div>` : d.error;
+    });
+    document.getElementById('checkJdBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/tools/text-check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tool:'jd-analyze', job_description: document.getElementById('tc_text').value})});
+        const d = await res.json();
+        const box = document.getElementById('textCheckResult'); box.classList.remove('hidden');
+        box.innerHTML = d.success ? `<strong>Extracted Skills:</strong> ${(d.skills||[]).join(', ') || 'None detected'}` : d.error;
+    });
+</script>
+{% endblock %}

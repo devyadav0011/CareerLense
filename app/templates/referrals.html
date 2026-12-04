@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Refer &amp; Earn AI Credits — CareerLense{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}{% include "partials/workspace_layout.html" %}{% endblock %}
+{% block scripts %}
+<script>
+    const workspaceRoot = document.querySelector('#workspaceSidebar + div');
+    if (workspaceRoot) {
+        const div = document.createElement('div'); div.className = 'max-w-4xl mx-auto space-y-6 text-xs';
+        div.innerHTML = `<div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-3"><h1 class="text-2xl font-extrabold">Refer Friends &amp; Earn AI Credits</h1><p class="text-slate-500">Invite 3 eligible friends who verify their email and earn bonus AI resume optimization credits.</p><div id="refBox" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800">Loading...</div></div>`;
+        workspaceRoot.appendChild(div);
+    }
+    document.addEventListener('DOMContentLoaded', async () => {
+        const res = await fetch('/api/referrals');
+        if (!res.ok) { document.getElementById('refBox').textContent = 'Sign in to get your personal referral link.'; return; }
+        const d = await res.json();
+        document.getElementById('refBox').innerHTML = `<div>Your Referral Link: <strong class="font-mono text-brand-600">${window.CareerLense.escapeHtml(d.referral_link)}</strong></div><div class="mt-2">Total Invites: ${d.total_invites} &bull; Verified: ${d.verified_invites} &bull; Credits Earned: ${d.credits_earned}</div>`;
+    });
+</script>
+{% endblock %}

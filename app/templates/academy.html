@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}CareerLense Academy — Coding Sandbox, Aptitude &amp; Placement Prep{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-7xl mx-auto space-y-8">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2">
+            <h1 class="text-2xl sm:text-3xl font-extrabold">CareerLense Academy</h1>
+            <p class="text-xs sm:text-sm text-slate-500">19 CS &amp; placement modules, isolated Python coding sandbox, daily aptitude tests, and progress tracking.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
+            <!-- Sandboxed Daily Coding Challenge -->
+            <div class="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-bold text-base">Daily Coding Challenge (Isolated Sandbox)</h2>
+                    <select id="challengeSelect" class="px-2.5 py-1.5 rounded-lg border bg-slate-50 dark:bg-slate-800"></select>
+                </div>
+                <p id="challengeDesc" class="text-slate-600 dark:text-slate-300"></p>
+                <textarea id="codeEditor" rows="9" class="w-full p-3.5 rounded-2xl border bg-slate-950 text-emerald-300 font-mono text-xs"></textarea>
+                <button type="button" id="runCodeBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Run Tests in Sandbox</button>
+                <div id="sandboxOut" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hidden"></div>
+            </div>
+
+            <!-- Mock Aptitude Quiz -->
+            <div class="lg:col-span-5 p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-4">
+                <h2 class="font-bold text-base">Quick Placement Assessment</h2>
+                <div id="aptitudeList" class="space-y-4"></div>
+                <button type="button" id="submitAptBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Score Assessment</button>
+                <div id="aptOut" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hidden"></div>
+            </div>
+        </div>
+
+        <!-- 19 Academy Modules -->
+        <div class="space-y-3">
+            <h2 class="text-xl font-bold">19 Learning Modules</h2>
+            <div id="modulesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    let catalog = null;
+    document.addEventListener('DOMContentLoaded', async () => {
+        const res = await fetch('/api/academy/catalog');
+        catalog = await res.json();
+        const sel = document.getElementById('challengeSelect');
+        sel.innerHTML = catalog.coding_challenges.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+        function loadChallenge(id) {
+            const c = catalog.coding_challenges.find(x => x.id === id) || catalog.coding_challenges[0];
+            document.getElementById('challengeDesc').textContent = c.description;
+            document.getElementById('codeEditor').value = c.starter_code;
+        }
+        sel.addEventListener('change', () => loadChallenge(sel.value));
+        loadChallenge(sel.value);
+
+        document.getElementById('aptitudeList').innerHTML = catalog.aptitude_questions.map(q => `
+            <div class="space-y-1.5">
+                <div class="font-semibold">${window.CareerLense.escapeHtml(q.question)}</div>
+                ${q.options.map((opt, idx) => `<label class="flex items-center gap-2"><input type="radio" name="${q.id}" value="${idx}"> ${window.CareerLense.escapeHtml(opt)}</label>`).join('')}
+            </div>
+        `).join('');
+
+        document.getElementById('modulesGrid').innerHTML = catalog.modules.map(m => `
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border space-y-1.5">
+                <span class="text-[10px] font-bold uppercase text-brand-600">${m.category} &bull; ${m.level}</span>
+                <div class="font-bold text-sm">${m.title}</div>
+                <div class="text-slate-500">${m.topics.join(' · ')}</div>
+            </div>
+        `).join('');
+    });
+
+    document.getElementById('runCodeBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/academy/sandbox/run', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({challenge_id: document.getElementById('challengeSelect').value, code: document.getElementById('codeEditor').value})
+        });
+        const d = await res.json();
+        const box = document.getElementById('sandboxOut'); box.classList.remove('hidden');
+        if (d.error) box.innerHTML = `<span class="text-rose-600 font-bold">${window.CareerLense.escapeHtml(d.error)}</span>`;
+        else box.innerHTML = `<strong>${d.passed ? '&#10003; All Tests Passed!' : '&#10005; Some Tests Failed'}</strong>` + d.results.map(r=>`<div>Expected: ${JSON.stringify(r.expected)} | Got: ${JSON.stringify(r.actual)}</div>`).join('');
+    });
+
+    document.getElementById('submitAptBtn')?.addEventListener('click', async () => {
+        const answers = {};
+        (catalog?.aptitude_questions || []).forEach(q => {
+            const c = document.querySelector(`input[name="${q.id}"]:checked`);
+            if (c) answers[q.id] = parseInt(c.value);
+        });
+        const res = await fetch('/api/academy/assessment/submit', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({answers})});
+        const d = await res.json();
+        const box = document.getElementById('aptOut'); box.classList.remove('hidden');
+        box.innerHTML = `<strong>Score: ${d.score_pct}% (${d.correct}/${d.total})</strong>`;
+    });
+</script>
+{% endblock %}

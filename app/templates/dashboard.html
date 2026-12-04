@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CareerLense AI{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+{% include "partials/workspace_layout.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const workspaceRoot = document.querySelector('#workspaceSidebar + div');
+    if (workspaceRoot) {
+        const shell = document.createElement('div');
+        shell.className = 'max-w-6xl mx-auto space-y-6';
+        shell.innerHTML = `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 id="dashWelcome" class="text-2xl font-extrabold text-slate-900 dark:text-white">Welcome to CareerLense AI</h1>
+                    <p class="text-xs text-slate-500 mt-1">Your Next Career. On Autopilot. Real-time status across your profile, resumes, applications, and credits.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <a href="/onboarding" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Onboarding Wizard</a>
+                    <a href="/auto-apply" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white font-bold">Configure Auto Apply</a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800"><div class="text-slate-400 font-bold uppercase text-[10px]">Profile Completeness</div><div id="d_completeness" class="text-3xl font-black text-brand-600 mt-1">—</div></div>
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800"><div class="text-slate-400 font-bold uppercase text-[10px]">Total Applications</div><div id="d_apps" class="text-3xl font-black text-indigo-600 mt-1">—</div></div>
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800"><div class="text-slate-400 font-bold uppercase text-[10px]">Interviews Scheduled</div><div id="d_interviews" class="text-3xl font-black text-emerald-600 mt-1">—</div></div>
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800"><div class="text-slate-400 font-bold uppercase text-[10px]">AI Usage Credits</div><div id="d_credits" class="text-3xl font-black text-blue-600 mt-1">—</div></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                    <div class="flex justify-between items-center"><h2 class="font-bold text-sm">Autopilot &amp; Session Status</h2><a href="/auto-apply" class="text-brand-600 font-semibold hover:underline">Manage</a></div>
+                    <div id="d_autopilot" class="text-slate-500">Loading...</div>
+                </div>
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                    <div class="flex justify-between items-center"><h2 class="font-bold text-sm">Recent Notifications</h2><a href="/notifications" class="text-brand-600 font-semibold hover:underline">All</a></div>
+                    <div id="d_notifs" class="space-y-2 text-slate-500">Loading...</div>
+                </div>
+            </div>
+        `;
+        workspaceRoot.appendChild(shell);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const meRes = await fetch('/api/auth/me');
+            const me = await meRes.json();
+            if (!me.authenticated) {
+                document.getElementById('d_autopilot').innerHTML = 'Sign in to activate Smart Profile, Application Tracker, and AI Autopilot. <a href="/login" class="text-brand-600 font-bold underline">Sign In</a>';
+                document.getElementById('d_notifs').textContent = 'Guest session active.';
+                return;
+            }
+            document.getElementById('dashWelcome').textContent = `Welcome back, ${me.user.name}`;
+            document.getElementById('d_credits').textContent = me.user.ai_credits;
+
+            const [profR, appR, autoR, notifR] = await Promise.all([
+                fetch('/api/profile'), fetch('/api/applications/analytics'), fetch('/api/autopilot'), fetch('/api/notifications')
+            ]);
+            if (profR.ok) { const p = await profR.json(); document.getElementById('d_completeness').textContent = `${p.profile.completeness_pct}%`; }
+            if (appR.ok) { const a = await appR.json(); document.getElementById('d_apps').textContent = a.total_applications; document.getElementById('d_interviews').textContent = a.interview_invitations; }
+            if (autoR.ok) { const au = await autoR.json(); document.getElementById('d_autopilot').innerHTML = `Mode: <strong>${au.settings.mode}</strong> &bull; Status: <strong>${au.settings.status}</strong> &bull; Daily Cap: ${au.settings.max_per_day}/day`; }
+            if (notifR.ok) {
+                const n = await notifR.json();
+                document.getElementById('d_notifs').innerHTML = n.notifications.length ? n.notifications.slice(0,4).map(x => `<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">${window.CareerLense.escapeHtml(x.title)}</div>`).join('') : 'No notifications yet.';
+            }
+        } catch (e) {}
+    });
+</script>
+{% endblock %}

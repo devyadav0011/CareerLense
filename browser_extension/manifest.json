@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "CareerLense AI Copilot",
+  "version": "2.0.0",
+  "description": "Extract job descriptions on demand, check AI job match, generate cover letters, and autofill supported application fields safely.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://careerlense.xyz/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CareerLense AI Copilot"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

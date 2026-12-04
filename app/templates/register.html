@@ -1,85 +1,71 @@
 {% extends "base.html" %}
-
-{% block title %}Create Account (Optional) — CareerLense{% endblock %}
-
-{% block meta_robots %}
-<meta name="robots" content="noindex, nofollow">
-{% endblock %}
+{% block title %}Get Started Free — CareerLense AI{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block content %}
-<div class="py-16 bg-slate-50 dark:bg-slate-950 flex items-center justify-center min-h-[calc(100vh-4rem)]">
-    <div class="max-w-md w-full mx-auto px-4 space-y-6">
-        
-        <!-- Optional Banner -->
-        <div class="p-4 rounded-2xl bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-xs text-brand-800 dark:text-brand-300 flex items-start gap-3">
-            <i data-lucide="info" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
-            <div>
-                <strong class="block font-semibold">No Login Required to Use CareerLense</strong>
-                You can build, analyze, score, and match resumes anonymously right away! An account is only needed if you wish to store multiple resumes permanently.
-            </div>
-        </div>
-
-        <!-- Form Card -->
-        <div class="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
+<div class="py-14 bg-slate-50 dark:bg-slate-950 flex items-center justify-center min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-md w-full space-y-5">
+        <div class="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
             <div class="text-center space-y-2">
-                <div class="inline-flex items-center bg-white dark:bg-white/95 px-3.5 py-1.5 rounded-2xl shadow-xs border border-slate-200/80 dark:border-slate-300">
-                    <img src="{{ logo_path }}" alt="CareerLense" class="h-10 w-auto object-contain">
-                </div>
-                <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Welcome to CareerLense</h1>
-                <p class="text-xs text-slate-500 dark:text-slate-400">See Your Career Clearly.</p>
+                <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Create Your Free Account</h1>
+                <p class="text-xs text-slate-500">Launch your AI Career Twin, job matching &amp; application tracker.</p>
             </div>
 
-            <form id="registerForm" class="space-y-4 text-xs">
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <a href="/api/auth/oauth/google/start" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold">Google</a>
+                <a href="/api/auth/oauth/github/start" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold"><i data-lucide="github" class="w-4 h-4"></i>GitHub</a>
+            </div>
+
+            <form id="registerForm" class="space-y-3.5 text-xs">
                 <div>
-                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
-                    <input type="text" id="regName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500" placeholder="e.g. Alex Morgan">
+                    <label class="block font-semibold mb-1">Full Name</label>
+                    <input type="text" id="regName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" placeholder="Your full name">
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
-                    <input type="email" id="regEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500" placeholder="you@example.com">
+                    <label class="block font-semibold mb-1">Email Address</label>
+                    <input type="email" id="regEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" placeholder="you@example.com">
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Password (min 6 characters)</label>
-                    <input type="password" id="regPassword" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500" placeholder="••••••••">
+                    <label class="block font-semibold mb-1">Password (min 6 characters)</label>
+                    <input type="password" id="regPassword" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" placeholder="••••••••">
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 shadow-md shadow-brand-500/20 transition-all">
-                    Register Account
-                </button>
+                <div>
+                    <label class="block font-semibold mb-1">Referral Code (Optional)</label>
+                    <input type="text" id="regReferral" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" placeholder="Friend or NIMBLUX code">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 shadow-sm">Start Onboarding</button>
             </form>
 
-            <div class="text-center text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-                Already have an optional account? 
-                <a href="{{ url_for('main.login') }}" class="font-bold text-brand-600 dark:text-brand-400 hover:underline">Sign in</a>
+            <div class="text-center text-xs text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+                Already registered? <a href="{{ url_for('main.login') }}" class="font-bold text-brand-600 dark:text-brand-400 hover:underline">Sign in</a>
             </div>
         </div>
-
     </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
+    const refParam = new URLSearchParams(window.location.search).get('ref');
+    if (refParam) document.getElementById('regReferral').value = refParam;
+
     document.getElementById('registerForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const name = document.getElementById('regName')?.value.trim();
-        const email = document.getElementById('regEmail')?.value.trim();
-        const password = document.getElementById('regPassword')?.value;
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const referral_code = document.getElementById('regReferral').value.trim();
 
-        try {
-            const res = await fetch('/api/auth/register', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, email, password })
-            });
-            const data = await res.json();
-            if (data.success) {
-                window.CareerLense?.showToast('Account registered successfully!', 'success');
-                setTimeout(() => window.location.href = '/saved-resumes', 600);
-            } else {
-                window.CareerLense?.showToast(data.error || 'Registration failed.', 'error');
-            }
-        } catch (err) {
-            window.CareerLense?.showToast('Network error during registration.', 'error');
+        const res = await fetch('/api/auth/register', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name, email, password, referral_code})
+        });
+        const data = await res.json();
+        if (data.success) {
+            window.CareerLense?.showToast('Account created! Launching onboarding...', 'success');
+            setTimeout(() => window.location.href = '/onboarding', 500);
+        } else {
+            window.CareerLense?.showToast(data.error || 'Registration failed.', 'error');
         }
     });
 </script>

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}AI Interview Coach — Technical, HR, Coding &amp; Voice Practice | CareerLense{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <h1 class="text-2xl sm:text-3xl font-extrabold">CareerLense AI Interview Coach</h1>
+            <p class="text-xs text-slate-500">Evaluates answer relevance, technical accuracy, completeness, and clarity. Never infers personality or emotion from facial appearance or accent.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                <input id="ic_role" value="Software Engineer" placeholder="Target Role" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <select id="ic_type" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <option value="technical">Technical</option>
+                    <option value="hr">HR Interview</option>
+                    <option value="behavioral">Behavioral (STAR)</option>
+                    <option value="system_design">System Design</option>
+                    <option value="coding">Coding</option>
+                    <option value="internship">Internship</option>
+                </select>
+                <select id="ic_diff" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"><option value="beginner">Beginner / Fresher</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Senior / Advanced</option></select>
+                <select id="ic_mod" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"><option value="text">Text Mode</option><option value="voice">Voice Practice (Mic Permission)</option></select>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300"><input type="checkbox" id="ic_consent"> I grant permission if using browser voice/microphone features (transcripts can be deleted anytime).</label>
+            <button type="button" id="startInterviewBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Start Mock Interview</button>
+        </div>
+
+        <div id="interviewBox" class="hidden p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4 text-xs">
+            <div class="flex justify-between items-center"><span class="font-bold text-sm">Interactive Session</span><button type="button" id="deleteSessionBtn" class="text-rose-600 font-semibold hover:underline">Delete Transcript</button></div>
+            <div id="interviewTranscript" class="space-y-3 max-h-80 overflow-y-auto p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60"></div>
+            <textarea id="ic_answer" rows="4" placeholder="Type or speak your answer..." class="w-full p-3 rounded-xl border bg-slate-50 dark:bg-slate-800"></textarea>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" id="voiceDictateBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Speak Answer (Browser Mic)</button>
+                <button type="button" id="submitAnswerBtn" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Submit Answer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let activeSessionId = null;
+    document.getElementById('startInterviewBtn')?.addEventListener('click', async () => {
+        const modality = document.getElementById('ic_mod').value;
+        const media_consent = document.getElementById('ic_consent').checked;
+        const res = await fetch('/api/interviews/start', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                role: document.getElementById('ic_role').value,
+                interview_type: document.getElementById('ic_type').value,
+                difficulty: document.getElementById('ic_diff').value,
+                modality, media_consent
+            })
+        });
+        const d = await res.json();
+        if (!d.success) { window.CareerLense?.showToast(d.error || 'Failed to start', 'warning'); return; }
+        activeSessionId = d.session.id;
+        document.getElementById('interviewBox').classList.remove('hidden');
+        renderTranscript(d.session.transcript);
+    });
+
+    function renderTranscript(items) {
+        const box = document.getElementById('interviewTranscript');
+        box.innerHTML = (items||[]).map(t => `<div class="p-3 rounded-xl ${t.speaker==='candidate'?'bg-brand-600 text-white ml-8':'bg-white dark:bg-slate-900 border mr-8'}"><strong>${t.speaker==='candidate'?'You':'Interviewer'}:</strong> ${window.CareerLense.escapeHtml(t.text)}</div>`).join('');
+        box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('submitAnswerBtn')?.addEventListener('click', async () => {
+        if (!activeSessionId) return;
+        const answer = document.getElementById('ic_answer').value.trim();
+        if (!answer) return;
+        document.getElementById('ic_answer').value = '';
+        const res = await fetch(`/api/interviews/${activeSessionId}/answer`, {
+            method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({answer})
+        });
+        const d = await res.json();
+        if (d.success) {
+            renderTranscript(d.session.transcript);
+            window.CareerLense?.showToast(`Answer Score: ${d.evaluation.overall_answer_score}/100`, 'info');
+            if ('speechSynthesis' in window && document.getElementById('ic_mod').value === 'voice' && d.next_question) {
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance(d.next_question));
+            }
+        }
+    });
+
+    document.getElementById('voiceDictateBtn')?.addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { window.CareerLense?.showToast('Web Speech API not supported in this browser.', 'warning'); return; }
+        const rec = new SR(); rec.lang = 'en-US';
+        rec.onresult = (e) => { document.getElementById('ic_answer').value += ' ' + e.results[0][0].transcript; };
+        rec.start();
+    });
+
+    document.getElementById('deleteSessionBtn')?.addEventListener('click', async () => {
+        if (!activeSessionId) return;
+        await fetch(`/api/interviews/${activeSessionId}`, {method:'DELETE'});
+        activeSessionId = null;
+        document.getElementById('interviewBox').classList.add('hidden');
+        window.CareerLense?.showToast('Interview transcript deleted.', 'success');
+    });
+</script>
+{% endblock %}

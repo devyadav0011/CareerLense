@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Company Profiles &amp; AI Research — CareerLense{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <h1 class="text-2xl font-extrabold">Company Profiles &amp; AI Interview Research</h1>
+            <p class="text-xs text-slate-500">Research any company before your interview. CareerLense displays verified tracked openings and sources without fabricating salary or review data.</p>
+            <div class="flex gap-2 text-xs">
+                <input type="text" id="companyLookupInput" placeholder="Enter company name (e.g. Stripe, Infosys, Razorpay)..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                <button type="button" id="companyLookupBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Research Company</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+            {% for c in companies %}
+            <a href="/companies/{{ c.slug }}" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-500 space-y-1.5">
+                <div class="font-bold text-sm">{{ c.name }}</div>
+                <div class="text-slate-500">{{ c.industry or 'Technology' }} &bull; {{ c.headquarters or 'Global' }}</div>
+            </a>
+            {% else %}
+            <div class="col-span-full p-8 rounded-2xl bg-white dark:bg-slate-900 border text-center text-slate-500">Search a company above or sync a job feed to populate company profiles.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.getElementById('companyLookupBtn')?.addEventListener('click', () => {
+        const val = document.getElementById('companyLookupInput').value.trim();
+        if (!val) return;
+        const slug = val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        window.location.href = `/companies/${slug}`;
+    });
+</script>
+{% endblock %}

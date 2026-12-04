@@ -3,45 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}CareerLense — Free AI Resume Builder, Resume Analyzer &amp; ATS Checker{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}CareerLense is a free AI-powered career platform: build ATS-friendly resumes, analyze resume quality score, test ATS readability, and match job descriptions.{% endblock %}">
-    
-    <!-- Search Engine Indexing Directives -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#4F46E5">
+    <title>{% block title %}CareerLense AI — Your Next Career. On Autopilot.{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Upload your resume, discover personalized opportunities, optimize your applications and let CareerLense AI simplify your job search while you focus on building your future.{% endblock %}">
+
     {% block meta_robots %}
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     {% endblock %}
 
-    <!-- Canonical URL (Always defaults to canonical_base https://careerlense.xyz) -->
+    {% if google_site_verification %}
+    <meta name="google-site-verification" content="{{ google_site_verification }}">
+    {% endif %}
+    {% if bing_site_verification %}
+    <meta name="msvalidate.01" content="{{ bing_site_verification }}">
+    {% endif %}
+
     {% block canonical_url %}
     <link rel="canonical" href="{{ canonical_base }}{{ request.path }}">
     {% endblock %}
 
-    <!-- Open Graph Social Sharing -->
-    {% block og_title %}<meta property="og:title" content="CareerLense — See Your Career Clearly">{% endblock %}
-    {% block og_description %}<meta property="og:description" content="Build better resumes, analyze ATS readability, and match job descriptions with free AI tools.">{% endblock %}
+    <!-- Open Graph -->
+    {% block og_title %}<meta property="og:title" content="CareerLense AI — Your Next Career. On Autopilot.">{% endblock %}
+    {% block og_description %}<meta property="og:description" content="AI resume builder, ATS checker, verified job matching, AI Auto Apply, interview coach, and career academy.">{% endblock %}
     {% block og_url %}<meta property="og:url" content="{{ canonical_base }}{{ request.path }}">{% endblock %}
     {% block og_image %}<meta property="og:image" content="{{ og_image_url }}">{% endblock %}
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:alt" content="CareerLense — See Your Career Clearly. Build. Analyze. Improve.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="CareerLense">
-    <meta property="og:locale" content="en_US">
 
-    <!-- Twitter Card -->
+    <!-- Twitter -->
     {% block twitter_card %}
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="CareerLense — See Your Career Clearly">
-    <meta name="twitter:description" content="Free AI resume builder, resume analyzer, ATS readability checker, and job match platform.">
+    <meta name="twitter:title" content="CareerLense AI — Your Next Career. On Autopilot.">
+    <meta name="twitter:description" content="Learn. Build. Apply. Get Hired.">
     <meta name="twitter:image" content="{{ og_image_url }}">
-    <meta name="twitter:image:alt" content="CareerLense — See Your Career Clearly">
     {% endblock %}
 
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3620865155974765"
-     crossorigin="anonymous"></script>
-
-    <!-- Structured Data (JSON-LD) -->
     {% block structured_data %}
     <script type="application/ld+json">
     {
@@ -52,15 +51,16 @@
           "name": "CareerLense",
           "url": "https://careerlense.xyz/",
           "logo": "https://careerlense.xyz/static/images/careerlense-logo.png",
-          "description": "Free AI-powered resume builder, resume analyzer, ATS checker, and job matching platform."
+          "description": "AI-powered career development, recruitment, and job application automation platform."
         },
         {
           "@type": "WebSite",
-          "name": "CareerLense",
+          "name": "CareerLense AI",
           "url": "https://careerlense.xyz/",
           "potentialAction": {
             "@type": "SearchAction",
-            "target": "https://careerlense.xyz/resume-builder"
+            "target": "https://careerlense.xyz/jobs?q={search_term_string}",
+            "query-input": "required name=search_term_string"
           }
         }
       ]
@@ -68,14 +68,14 @@
     </script>
     {% endblock %}
 
-    <!-- Favicon and Brand Icons -->
+    <!-- PWA & Icons -->
+    <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/x-icon" href="{{ favicon_path }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/favicon-16x16.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
-    
-    
-    <!-- Tailwind CSS CDN with configuration matching official logo palette -->
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -84,49 +84,29 @@
                 extend: {
                     colors: {
                         brand: {
-                            50: '#EEF2FF',
-                            100: '#E0E7FF',
-                            200: '#C7D2FE',
-                            300: '#A5B4FC',
-                            400: '#818CF8',
-                            500: '#6366F1',
-                            600: '#4F46E5',
-                            700: '#4338CA',
-                            800: '#3730A3',
-                            900: '#312E81',
-                            950: '#1E1B4B',
+                            50: '#EEF2FF', 100: '#E0E7FF', 200: '#C7D2FE', 300: '#A5B4FC',
+                            400: '#818CF8', 500: '#6366F1', 600: '#4F46E5', 700: '#4338CA',
+                            800: '#3730A3', 900: '#312E81', 950: '#1E1B4B',
                         },
-                        navy: {
-                            800: '#1E293B',
-                            900: '#0F172A',
-                            950: '#0A1128',
-                        },
-                        tealAccent: {
-                            400: '#2DD4BF',
-                            500: '#14B8A6',
-                            600: '#0D9488',
-                        },
-                        cyanAccent: {
-                            400: '#38BDF8',
-                            500: '#0EA5E9',
-                            600: '#0284C7',
-                        }
+                        navy: { 800: '#1E293B', 900: '#0F172A', 950: '#0A1128' },
                     }
                 }
             }
         }
     </script>
-
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <!-- Optional Head Scripts Block (Chart.js loaded on-demand for CWV) -->
     {% block head_scripts %}{% endblock %}
-
-    <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
-    <!-- Dark Mode Init Script (Prevents flash) -->
+    {% if ga_measurement_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_measurement_id }}');</script>
+    {% endif %}
+
+    {% if adsense_client and feature_flags.get('adsense') %}
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
+    {% endif %}
+
     <script>
         (function() {
             const savedTheme = localStorage.getItem('careerlense_theme') || 'system';
@@ -141,272 +121,274 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-    <!-- Top Announcement Banner -->
-    <div class="bg-gradient-to-r from-brand-600 via-indigo-600 to-violet-600 text-white text-xs font-semibold py-1.5 px-4 text-center flex items-center justify-center gap-2">
-        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white backdrop-blur-sm">
-            Instant Access
-        </span>
-        <span>✨ 100% Free &amp; Private — <strong>No Login Required</strong> to build, analyze, or match resumes.</span>
-    </div>
+    <!-- Skip Link for Keyboard Accessibility -->
+    <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-lg focus:text-xs focus:font-bold">
+        Skip to content
+    </a>
 
     <!-- Navigation Header -->
     <header class="sticky top-0 z-40 w-full glass-panel border-b border-slate-200/80 dark:border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                
-                <!-- Official CareerLense Logo (Desktop: Full Logo 36-42px; Mobile: Compact Icon + Wordmark) -->
-                <a href="{{ url_for('main.index') }}" class="flex items-center group focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-xl" aria-label="CareerLense — See Your Career Clearly">
-                    <!-- Mobile view: Compact Icon + Wordmark -->
-                    <div class="flex items-center sm:hidden bg-white dark:bg-white/95 px-2 py-1 rounded-xl shadow-xs border border-slate-200/80 dark:border-slate-300">
-                        <img src="{{ icon_path }}" alt="CareerLense" width="32" height="32" class="h-8 w-8 object-contain" />
+            <div class="flex items-center justify-between h-16 gap-3">
+
+                <!-- Brand Logo -->
+                <a href="{{ url_for('main.index') }}" class="flex items-center shrink-0 group rounded-xl" aria-label="CareerLense AI — Your Next Career. On Autopilot.">
+                    <div class="flex items-center sm:hidden bg-white dark:bg-white/95 px-2 py-1 rounded-xl border border-slate-200/80 dark:border-slate-300">
+                        <img src="{{ icon_path }}" alt="CareerLense" width="28" height="28" class="h-7 w-7 object-contain" />
                         <span class="ml-1.5 font-bold text-sm text-slate-900 tracking-tight">CareerLense</span>
                     </div>
-                    <!-- Desktop / Tablet view: Full Official Brand Logo (36–42px height, optimal contrast container) -->
-                    <div class="hidden sm:flex items-center bg-white dark:bg-white/95 px-2.5 py-1 rounded-xl shadow-xs border border-slate-200/80 dark:border-slate-300 group-hover:shadow-md transition-all">
-                        <img src="{{ logo_path }}" alt="CareerLense — See Your Career Clearly" width="168" height="40" class="h-9 md:h-10 w-auto max-w-[200px] object-contain" />
+                    <div class="hidden sm:flex items-center bg-white dark:bg-white/95 px-2.5 py-1 rounded-xl border border-slate-200/80 dark:border-slate-300 group-hover:shadow-sm transition-all">
+                        <img src="{{ logo_path }}" alt="CareerLense" width="144" height="34" class="h-8 w-auto object-contain" />
                     </div>
                 </a>
 
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
-                    <a href="{{ url_for('main.features') }}" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">Features</a>
-                    <a href="{{ url_for('main.builder') }}" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">Resume Builder</a>
-                    <a href="{{ url_for('main.analyzer') }}" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">Resume Analyzer</a>
-                    <a href="{{ url_for('main.job_matcher') }}" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">Job Matcher</a>
-                    <a href="{{ url_for('main.how_it_works') }}" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">How It Works</a>
-                </nav>
+                <!-- Desktop Navigation -->
+                <nav class="hidden xl:flex items-center space-x-1 text-xs font-medium" aria-label="Primary Navigation">
+                    <a href="{{ url_for('main.index') }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">Home</a>
+                    <a href="{{ url_for('main.jobs_directory') }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">Explore Jobs</a>
+                    <a href="{{ url_for('main.internships_directory') }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">Internships</a>
 
-                <!-- Right Action Buttons -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    
-                    <!-- Dark Mode Toggle Button -->
-                    <button id="themeToggleBtn" aria-label="Toggle Color Theme" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
-                        <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
-                    </button>
-
-                    <!-- CareerLense AI Assistant Button -->
-                    <button id="aiAssistantToggleBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 bg-brand-50/70 dark:bg-brand-950/50 hover:bg-brand-100 dark:hover:bg-brand-900/60 text-xs font-semibold transition-all">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-brand-500 animate-pulse-subtle"></i>
-                        CareerLense AI
-                    </button>
-
-                    <!-- Primary Actions (No login required) -->
-                    <div class="hidden sm:flex items-center gap-2">
-                        <a href="{{ url_for('main.analyzer') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
-                            <i data-lucide="upload" class="w-4 h-4"></i>
-                            Analyze Resume
-                        </a>
-                        <a href="{{ url_for('main.builder') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-brand-600 hover:bg-brand-500 shadow-md shadow-brand-500/20 active:scale-95 transition-all">
-                            <i data-lucide="file-plus" class="w-4 h-4"></i>
-                            Build Resume
-                        </a>
+                    <!-- AI Tools Dropdown -->
+                    <div class="relative">
+                        <button type="button" id="aiToolsDropdownBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">
+                            <span>AI Tools</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <div id="aiToolsDropdownMenu" class="hidden absolute left-0 mt-2 w-72 glass-panel rounded-2xl shadow-xl p-2 z-50 text-xs space-y-0.5">
+                            <a href="{{ url_for('main.builder') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="file-plus" class="w-4 h-4 text-brand-500"></i><div><div class="font-semibold">Resume Builder</div><div class="text-[11px] text-slate-400">Live A4 preview, PDF &amp; DOCX</div></div></a>
+                            <a href="{{ url_for('main.analyzer') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="scan-line" class="w-4 h-4 text-indigo-500"></i><div><div class="font-semibold">Resume Analyzer</div><div class="text-[11px] text-slate-400">PDF, DOCX, TXT &amp; OCR</div></div></a>
+                            <a href="{{ url_for('main.ats_resume_checker') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="file-check-2" class="w-4 h-4 text-emerald-500"></i><div><div class="font-semibold">ATS Checker</div><div class="text-[11px] text-slate-400">Readability &amp; keyword check</div></div></a>
+                            <a href="{{ url_for('main.resume_tailor_page') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="sliders" class="w-4 h-4 text-blue-500"></i><div><div class="font-semibold">Resume Tailor</div><div class="text-[11px] text-slate-400">Truthful JD alignment</div></div></a>
+                            <a href="{{ url_for('main.job_matcher') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="crosshair" class="w-4 h-4 text-violet-500"></i><div><div class="font-semibold">Job Matcher</div><div class="text-[11px] text-slate-400">Compatibility &amp; skill gaps</div></div></a>
+                            <a href="{{ url_for('main.cover_letter_generator') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="pen-tool" class="w-4 h-4 text-amber-500"></i><div><div class="font-semibold">Writing &amp; Cover Letters</div><div class="text-[11px] text-slate-400">15 formats in EN / HI / Hinglish</div></div></a>
+                            <a href="{{ url_for('main.tools_hub') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 border-t border-slate-100 dark:border-slate-800 mt-1 pt-2 font-semibold text-brand-600 dark:text-brand-400"><i data-lucide="wrench" class="w-4 h-4"></i> All 26 Free Career Tools &rarr;</a>
+                        </div>
                     </div>
 
-                    <!-- User Account / Session Menu -->
+                    <a href="{{ url_for('main.builder') }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">Resume Builder</a>
+                    <a href="{{ url_for('main.ai_auto_apply_landing') }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">Auto Apply</a>
+                    <a href="{{ url_for('main.interview_preparation') }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">Interview Prep</a>
+                    <a href="{{ url_for('main.academy_page') }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">Career Academy</a>
+                    <a href="{{ url_for('main.for_employers') }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">For Employers</a>
+                    <a href="{{ url_for('main.pricing_page') }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800/60">Pricing</a>
+                </nav>
+
+                <!-- Right Controls -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Command Palette Trigger -->
+                    <button type="button" id="commandPaletteOpenBtn" title="Command Palette (Ctrl+K)" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white text-[11px]">
+                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                        <span class="hidden 2xl:inline">Search</span>
+                        <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">Ctrl K</kbd>
+                    </button>
+
+                    <!-- Theme Toggle -->
+                    <button id="themeToggleBtn" aria-label="Toggle Color Theme" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+                        <i data-lucide="moon" class="w-4 h-4 hidden dark:block"></i>
+                        <i data-lucide="sun" class="w-4 h-4 block dark:hidden"></i>
+                    </button>
+
+                    <!-- AI Agent Drawer Button -->
+                    <button id="aiAssistantToggleBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 bg-brand-50/70 dark:bg-brand-950/50 hover:bg-brand-100 dark:hover:bg-brand-900/60 text-xs font-semibold transition-all">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-500"></i>
+                        <span>AI Agent</span>
+                    </button>
+
+                    <!-- Guest CTAs (Login + Get Started) -->
+                    <div id="headerGuestCtas" class="hidden sm:flex items-center gap-1.5">
+                        <a href="{{ url_for('main.login') }}" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Login</a>
+                        <a href="{{ url_for('main.register') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-brand-600 hover:bg-brand-500 shadow-sm shadow-brand-500/20">Get Started</a>
+                    </div>
+
+                    <!-- Logged-in Dashboard CTA -->
+                    <div id="headerDashboardCta" class="hidden sm:flex items-center">
+                        <a href="{{ url_for('main.dashboard') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-brand-600 hover:bg-brand-500 shadow-sm">Dashboard</a>
+                    </div>
+
+                    <!-- Account / Session Dropdown -->
                     <div class="relative" id="userMenuContainer">
-                        <button id="userMenuBtn" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none">
-                            <i data-lucide="user" class="w-5 h-5"></i>
+                        <button id="userMenuBtn" aria-label="Account and Session Menu" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <i data-lucide="user" class="w-4 h-4"></i>
                         </button>
-                        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-56 glass-panel rounded-xl shadow-xl py-2 z-50 text-sm">
+                        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-60 glass-panel rounded-xl shadow-xl py-2 z-50 text-xs">
                             <div class="px-4 py-2 border-b border-slate-200 dark:border-slate-800">
-                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Session Status</span>
-                                <p id="sessionUserLabel" class="font-medium text-slate-800 dark:text-slate-200">Anonymous (Guest)</p>
-                                <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1 mt-0.5">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> No Login Required
-                                </span>
+                                <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Session Status</span>
+                                <p id="sessionUserLabel" class="font-medium text-slate-800 dark:text-slate-200 truncate">Anonymous (Guest)</p>
                             </div>
                             <div class="py-1">
-                                <a href="{{ url_for('main.saved_resumes') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-                                    <i data-lucide="bookmark" class="w-4 h-4 text-slate-400"></i>
-                                    Saved Resumes
-                                </a>
-                                <a href="{{ url_for('main.history') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-                                    <i data-lucide="history" class="w-4 h-4 text-slate-400"></i>
-                                    Analysis History
-                                </a>
+                                <a href="{{ url_for('main.dashboard') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400"></i> Workspace Dashboard</a>
+                                <a href="{{ url_for('main.saved_resumes') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="bookmark" class="w-4 h-4 text-slate-400"></i> Saved Resumes</a>
+                                <a href="{{ url_for('main.history') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="history" class="w-4 h-4 text-slate-400"></i> Analysis History</a>
+                                <a href="{{ url_for('main.applications_page') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="kanban" class="w-4 h-4 text-slate-400"></i> Application Tracker</a>
                             </div>
                             <div class="border-t border-slate-200 dark:border-slate-800 pt-1">
                                 <button onclick="window.CareerLense.clearSession()" class="w-full text-left flex items-center gap-2 px-4 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                    Clear Session / Delete Resume
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Session / Delete Resume
                                 </button>
                                 <div id="authLinks">
-                                    <a href="{{ url_for('main.login') }}" class="flex items-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">
-                                        <i data-lucide="log-in" class="w-4 h-4"></i> Optional Sign In
+                                    <a href="{{ url_for('main.login') }}" class="flex items-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                                        <i data-lucide="log-in" class="w-4 h-4"></i> Sign In / Register
                                     </a>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Mobile Menu Hamburger -->
-                    <button id="mobileMenuBtn" aria-label="Open mobile navigation" class="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobileMenuBtn" aria-label="Open mobile navigation" aria-expanded="false" class="xl:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                 </div>
             </div>
         </div>
 
         <!-- Mobile Navigation Menu -->
-        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 px-4 pt-3 pb-5 space-y-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
-            <a href="{{ url_for('main.features') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Features</a>
-            <a href="{{ url_for('main.builder') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Resume Builder</a>
-            <a href="{{ url_for('main.analyzer') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Resume Analyzer</a>
-            <a href="{{ url_for('main.job_matcher') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Job Matcher</a>
-            <a href="{{ url_for('main.how_it_works') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">How It Works</a>
-            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
-                <a href="{{ url_for('main.builder') }}" class="w-full text-center py-2.5 rounded-xl font-semibold text-white bg-brand-600 hover:bg-brand-500 shadow-md">Build Resume (Free)</a>
-                <a href="{{ url_for('main.analyzer') }}" class="w-full text-center py-2.5 rounded-xl font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800">Upload &amp; Analyze</a>
+        <div id="mobileMenu" class="hidden xl:hidden border-t border-slate-200 dark:border-slate-800 px-4 pt-3 pb-5 space-y-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-sm">
+            <a href="{{ url_for('main.index') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Home</a>
+            <a href="{{ url_for('main.jobs_directory') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Explore Jobs</a>
+            <a href="{{ url_for('main.internships_directory') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Internships</a>
+            <a href="{{ url_for('main.tools_hub') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">AI &amp; Free Career Tools</a>
+            <a href="{{ url_for('main.builder') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Resume Builder</a>
+            <a href="{{ url_for('main.ai_auto_apply_landing') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Auto Apply</a>
+            <a href="{{ url_for('main.interview_preparation') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Interview Prep</a>
+            <a href="{{ url_for('main.academy_page') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Career Academy</a>
+            <a href="{{ url_for('main.for_employers') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">For Employers</a>
+            <a href="{{ url_for('main.pricing_page') }}" class="block px-3 py-2 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Pricing</a>
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
+                <a href="{{ url_for('main.login') }}" class="text-center py-2.5 rounded-xl font-semibold bg-slate-100 dark:bg-slate-800">Login</a>
+                <a href="{{ url_for('main.register') }}" class="text-center py-2.5 rounded-xl font-semibold text-white bg-brand-600">Get Started</a>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Block -->
-    <main class="flex-grow">
+    <!-- Main Content -->
+    <main id="mainContent" class="flex-grow">
         {% block content %}{% endblock %}
     </main>
 
-    <!-- CareerLense AI Floating Assistant Drawer -->
-    <div id="aiDrawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
-        <!-- Drawer Header -->
-        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-brand-50 to-indigo-50 dark:from-slate-900 dark:to-slate-800/80">
+    <!-- Global Command Palette Modal (Ctrl+K / Cmd+K) -->
+    <div id="commandPaletteModal" role="dialog" aria-modal="true" aria-label="CareerLense Command Palette" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-start justify-center pt-20 px-4">
+        <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+            <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                <input type="text" id="commandPaletteInput" placeholder="Search tools, jobs, pages, or actions..." class="flex-grow bg-transparent text-sm text-slate-900 dark:text-white focus:outline-none">
+                <button type="button" id="commandPaletteCloseBtn" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-500">ESC</button>
+            </div>
+            <div id="commandPaletteList" class="max-h-96 overflow-y-auto p-2 space-y-1"></div>
+        </div>
+    </div>
+
+    <!-- CareerLense AI Floating Agent Drawer -->
+    <div id="aiDrawer" role="dialog" aria-label="CareerLense AI Agent" class="fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-white p-0.5 shadow-sm border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center">
+                <div class="w-8 h-8 rounded-lg bg-white p-0.5 border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center">
                     <img src="{{ icon_path }}" alt="CareerLense AI" class="w-full h-full object-contain" />
                 </div>
                 <div>
-                    <h3 class="font-bold text-sm text-slate-900 dark:text-white">CareerLense AI</h3>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Your Intelligent Career Advisor</p>
+                    <h3 class="font-bold text-sm text-slate-900 dark:text-white">CareerLense AI Agent</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Tool-Calling Career Copilot</p>
                 </div>
             </div>
-            <button id="closeAiDrawerBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+            <div class="flex items-center gap-1">
+                <a href="{{ url_for('main.agent_page') }}" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 px-2 py-1 rounded hover:bg-brand-50 dark:hover:bg-brand-950/50">Full View</a>
+                <button id="closeAiDrawerBtn" aria-label="Close AI drawer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
         </div>
-
-        <!-- Preset Prompts -->
-        <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800/60 bg-slate-50/50 dark:bg-slate-950/30 flex items-center gap-1.5 overflow-x-auto text-[11px]">
-            <button onclick="window.CareerLense.sendPresetPrompt('How can I improve my resume?')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-brand-500">
-                How to improve?
-            </button>
-            <button onclick="window.CareerLense.sendPresetPrompt('What is weak in my resume?')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-brand-500">
-                What is weak?
-            </button>
-            <button onclick="window.CareerLense.sendPresetPrompt('How should I write my summary?')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-brand-500">
-                Summary tips
-            </button>
+        <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+            <button onclick="window.CareerLense.sendPresetPrompt('Find paid AI engineering internships')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:border-brand-500 border border-transparent">Paid AI internships</button>
+            <button onclick="window.CareerLense.sendPresetPrompt('What is weak in my resume?')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:border-brand-500 border border-transparent">Audit my resume</button>
+            <button onclick="window.CareerLense.sendPresetPrompt('Create a 6-month career roadmap')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:border-brand-500 border border-transparent">6-month roadmap</button>
         </div>
-
-        <!-- Chat Messages Area -->
         <div id="aiChatMessages" class="flex-grow p-4 overflow-y-auto space-y-3.5 text-xs">
             <div class="flex gap-2.5">
                 <div class="w-7 h-7 rounded-lg bg-white p-0.5 border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center">
                     <img src="{{ icon_path }}" alt="AI" class="w-full h-full object-contain" />
                 </div>
                 <div class="p-3 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 max-w-[85%] leading-relaxed">
-                    Hello! I'm <strong>CareerLense AI</strong>. Ask me anything about improving your resume bullets, identifying skill gaps, or tailoring for specific job positions.
+                    Hello! I'm <strong>CareerLense AI Agent</strong>. Ask me to find matching jobs or internships, audit your resume, draft cover letters, or build a career roadmap.
                 </div>
             </div>
         </div>
-
-        <!-- Chat Input Form -->
         <form id="aiChatForm" class="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-2">
             <input type="text" id="aiChatInput" placeholder="Ask CareerLense AI..." class="flex-grow text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-800 dark:text-white" required>
-            <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs flex items-center justify-center shadow-sm">
+            <button type="submit" aria-label="Send message" class="px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs flex items-center justify-center">
                 <i data-lucide="send" class="w-4 h-4"></i>
             </button>
         </form>
     </div>
-    <div id="aiDrawerBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm transition-opacity"></div>
+    <div id="aiDrawerBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm"></div>
 
-    <!-- Toast Notifications Container -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+    <!-- Toast Notifications -->
+    <div id="toastContainer" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-20">
+    <!-- Comprehensive Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                
-                <!-- Col 1: Brand Info (Footer logo with explicit dimensions) -->
-                <div class="space-y-3 md:col-span-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+                <div class="space-y-3 lg:col-span-2">
                     <a href="{{ url_for('main.index') }}" class="inline-block" aria-label="CareerLense">
-                        <div class="inline-flex items-center bg-white dark:bg-white/95 px-2.5 py-1 rounded-xl shadow-xs border border-slate-200/80 dark:border-slate-300">
-                            <img src="{{ logo_path }}" alt="CareerLense — See Your Career Clearly" width="126" height="28" class="h-7 w-auto object-contain" />
+                        <div class="inline-flex items-center bg-white dark:bg-white/95 px-2.5 py-1 rounded-xl border border-slate-200/80 dark:border-slate-300">
+                            <img src="{{ logo_path }}" alt="CareerLense" width="126" height="28" class="h-7 w-auto object-contain" />
                         </div>
                     </a>
-                    <div class="space-y-0.5">
-                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">See Your Career Clearly.</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Build. Analyze. Improve.</p>
-                    </div>
-                    <div class="pt-1">
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold border border-emerald-200 dark:border-emerald-800">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> No Login Required
-                        </div>
+                    <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Your Next Career. On Autopilot.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">Learn. Build. Apply. Get Hired. Factual AI resume optimization, verified job matching, and user-controlled application automation.</p>
+                    <div class="flex flex-wrap gap-2 text-[11px] pt-1">
+                        <a href="{{ url_for('main.nimblux_partnership') }}" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-semibold">NIMBLUX Ecosystem</a>
+                        <a href="/api/health" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-semibold">System Status</a>
                     </div>
                 </div>
 
-                <!-- Col 2: Core Tools (All SEO-targeted landing pages) -->
                 <div>
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Free Tools</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Jobs &amp; Automation</h4>
                     <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                        <li><a href="{{ url_for('main.builder') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Resume Builder</a></li>
-                        <li><a href="{{ url_for('main.analyzer') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Resume Analyzer</a></li>
-                        <li><a href="{{ url_for('main.ats_resume_checker') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">ATS Resume Checker</a></li>
-                        <li><a href="{{ url_for('main.job_matcher') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Job Description Matcher</a></li>
-                        <li><a href="{{ url_for('main.skill_gap_analysis') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Skill Gap Analysis</a></li>
-                        <li><a href="{{ url_for('main.improver') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">AI Resume Rewriter</a></li>
+                        <li><a href="{{ url_for('main.jobs_directory') }}" class="hover:text-brand-600">Explore Jobs</a></li>
+                        <li><a href="{{ url_for('main.internships_directory') }}" class="hover:text-brand-600">Internships</a></li>
+                        <li><a href="{{ url_for('main.ai_auto_apply_landing') }}" class="hover:text-brand-600">AI Auto Apply</a></li>
+                        <li><a href="{{ url_for('main.applications_page') }}" class="hover:text-brand-600">Application Tracker</a></li>
+                        <li><a href="{{ url_for('main.companies_page') }}" class="hover:text-brand-600">Company Research</a></li>
                     </ul>
                 </div>
 
-                <!-- Col 3: Resources & Product -->
                 <div>
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Platform</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">AI &amp; Career Tools</h4>
                     <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                        <li><a href="{{ url_for('main.features') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Features</a></li>
-                        <li><a href="{{ url_for('main.how_it_works') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">How It Works</a></li>
-                        <li><a href="{{ url_for('main.about') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">About Us</a></li>
-                        <li><a href="{{ url_for('main.saved_resumes') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Saved Resumes</a></li>
-                        <li><a href="{{ url_for('main.history') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Analysis History</a></li>
-                        <li><a href="{{ url_for('main.sitemap_xml') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Sitemap (XML)</a></li>
+                        <li><a href="{{ url_for('main.builder') }}" class="hover:text-brand-600">Resume Builder</a></li>
+                        <li><a href="{{ url_for('main.ats_resume_checker') }}" class="hover:text-brand-600">ATS Resume Checker</a></li>
+                        <li><a href="{{ url_for('main.interview_preparation') }}" class="hover:text-brand-600">AI Interview Coach</a></li>
+                        <li><a href="{{ url_for('main.academy_page') }}" class="hover:text-brand-600">Career Academy</a></li>
+                        <li><a href="{{ url_for('main.tools_hub') }}" class="hover:text-brand-600">All 26 Free Tools</a></li>
                     </ul>
                 </div>
 
-                <!-- Col 4: Privacy & Compliance -->
                 <div>
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Privacy &amp; Trust</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">
-                        Your resume is processed temporarily in memory and is not permanently stored unless you choose to save it.
-                    </p>
-                    <div class="flex flex-col gap-2 text-xs">
-                        <button onclick="window.CareerLense.clearSession()" class="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 hover:underline">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete Resume / Clear Session
-                        </button>
-                        <div class="flex gap-3 text-slate-500 dark:text-slate-400 pt-1">
-                            <a href="{{ url_for('main.privacy') }}" class="hover:underline">Privacy Policy</a>
-                            <span>•</span>
-                            <a href="{{ url_for('main.terms') }}" class="hover:underline">Terms of Service</a>
-                        </div>
-                    </div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Platform &amp; Trust</h4>
+                    <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+                        <li><a href="{{ url_for('main.for_employers') }}" class="hover:text-brand-600">CareerLense Hire</a></li>
+                        <li><a href="{{ url_for('main.for_colleges') }}" class="hover:text-brand-600">CareerLense Campus</a></li>
+                        <li><a href="{{ url_for('main.blog_page') }}" class="hover:text-brand-600">Career Blog</a></li>
+                        <li><a href="{{ url_for('main.pricing_page') }}" class="hover:text-brand-600">Pricing</a></li>
+                        <li><a href="{{ url_for('main.privacy') }}" class="hover:text-brand-600">Privacy Policy</a></li>
+                        <li><a href="{{ url_for('main.terms') }}" class="hover:text-brand-600">Terms of Service</a></li>
+                    </ul>
                 </div>
-
             </div>
 
-            <!-- Bottom Copyright -->
             <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-4">
-                <p>&copy; 2026 CareerLense. Build. Analyze. Improve. All rights reserved.</p>
-                <p class="text-slate-400 dark:text-slate-500 text-[11px]">
-                    Estimates provided for self-improvement; no guarantee of employment outcomes.
-                </p>
+                <p>&copy; 2026 CareerLense. Your Next Career. On Autopilot.</p>
+                <div class="flex items-center gap-4 text-[11px]">
+                    <a href="/sitemap.xml" class="hover:underline">Sitemap</a>
+                    <button onclick="window.CareerLense.clearSession()" class="text-rose-600 dark:text-rose-400 hover:underline">Delete Session Data</button>
+                </div>
             </div>
         </div>
     </footer>
 
-    <!-- Core App JS -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    <script>
-        lucide.createIcons();
-    </script>
+    <script>if (window.lucide) window.lucide.createIcons();</script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

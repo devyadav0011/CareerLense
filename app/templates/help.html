@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Help &amp; Support — CareerLense{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 px-4">
+    <div class="max-w-2xl mx-auto p-8 rounded-3xl bg-white dark:bg-slate-900 border space-y-4 text-xs">
+        <h1 class="text-2xl font-extrabold">Help &amp; Support</h1>
+        <p class="text-slate-500">Submit a support request, bug report, or employer verification inquiry.</p>
+        <input id="sup_email" type="email" placeholder="Your Email" class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+        <input id="sup_sub" placeholder="Subject" class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+        <textarea id="sup_msg" rows="4" placeholder="Describe your request..." class="w-full p-3 rounded-xl border bg-slate-50 dark:bg-slate-800"></textarea>
+        <button type="button" id="supSendBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Submit Ticket</button>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.getElementById('supSendBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/admin/support', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: document.getElementById('sup_email').value, subject: document.getElementById('sup_sub').value, message: document.getElementById('sup_msg').value})});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? `Support ticket #${d.ticket_id} submitted!` : d.error, d.success ? 'success' : 'error');
+    });
+</script>
+{% endblock %}

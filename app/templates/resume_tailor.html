@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}AI Resume Tailor — Truthful JD Alignment | CareerLense{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <h1 class="text-2xl font-extrabold">AI Resume Tailor (Zero Fabrication)</h1>
+            <p class="text-xs text-slate-500">Reorders relevant existing skills/projects and improves summary phrasing for a target job description without ever adding skills you don't possess.</p>
+            <input id="tailorJobTitle" placeholder="Target Job Title" class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs">
+            <textarea id="tailorJD" rows="5" placeholder="Paste target job description..." class="w-full p-3.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs"></textarea>
+            <button type="button" id="runTailorBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Tailor Active Resume</button>
+        </div>
+        <div id="tailorOutput" class="hidden p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-4 text-xs"></div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.getElementById('runTailorBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/resume/tailor', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({job_title: document.getElementById('tailorJobTitle').value, job_description: document.getElementById('tailorJD').value, save_version: true})
+        });
+        const d = await res.json();
+        if (!d.success) { window.CareerLense?.showToast(d.error || 'Tailoring failed', 'error'); return; }
+        const out = document.getElementById('tailorOutput');
+        out.classList.remove('hidden');
+        out.innerHTML = `
+            <div class="font-bold text-sm">Changes Applied (${d.changes.length}) &bull; Match Score: ${d.estimated_match_score}%</div>
+            <div class="space-y-2">${d.changes.map(c=>`<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><strong>${window.CareerLense.escapeHtml(c.section)}:</strong> ${window.CareerLense.escapeHtml(c.change)}</div>`).join('')}</div>
+            <div class="font-bold">Missing Skills Requiring Your Confirmation:</div>
+            <div class="flex flex-wrap gap-1.5">${(d.missing_skills_for_confirmation||[]).map(s=>`<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-semibold">${window.CareerLense.escapeHtml(s)}</span>`).join('') || 'None'}</div>
+        `;
+    });
+</script>
+{% endblock %}

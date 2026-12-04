@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Application Tracker — CareerLense AI{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+{% include "partials/workspace_layout.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const COLUMNS = ['Saved', 'Preparing', 'Applied', 'Interview', 'Offer', 'Rejected', 'Accepted'];
+    let allApps = [];
+    let activeView = 'kanban';
+
+    const workspaceRoot = document.querySelector('#workspaceSidebar + div');
+    if (workspaceRoot) {
+        const el = document.createElement('div');
+        el.className = 'max-w-7xl mx-auto space-y-6';
+        el.innerHTML = `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div><h1 class="text-2xl font-extrabold">Application Tracker</h1><p class="text-xs text-slate-500">Real-time Kanban, Table &amp; Calendar tracking backed by database records.</p></div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <button type="button" class="view-btn px-3 py-2 rounded-xl bg-brand-600 text-white font-bold" data-view="kanban">Kanban</button>
+                    <button type="button" class="view-btn px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold" data-view="table">Table</button>
+                    <button type="button" class="view-btn px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold" data-view="calendar">Calendar</button>
+                    <a href="/api/applications/export.csv" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Export CSV</a>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap gap-2 text-xs">
+                <input id="newAppTitle" placeholder="Job Title" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <input id="newAppCo" placeholder="Company" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <input id="newAppUrl" placeholder="Job URL (optional)" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <select id="newAppCol" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">${COLUMNS.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+                <button type="button" id="addManualAppBtn" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">+ Add Application</button>
+            </div>
+
+            <div id="trackerContainer" class="text-xs">Loading applications...</div>
+        `;
+        workspaceRoot.appendChild(el);
+    }
+
+    async function loadApplications() {
+        const res = await fetch('/api/applications');
+        const container = document.getElementById('trackerContainer');
+        if (!res.ok) {
+            container.innerHTML = '<div class="p-8 rounded-2xl bg-white dark:bg-slate-900 border text-center">Sign in to manage your application tracker. <a href="/login" class="text-brand-600 font-bold underline">Sign In</a></div>';
+            return;
+        }
+        const d = await res.json();
+        allApps = d.applications || [];
+        renderView();
+    }
+
+    function renderView() {
+        const container = document.getElementById('trackerContainer');
+        if (activeView === 'kanban') {
+            container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-7 gap-3">` +
+                COLUMNS.map(col => {
+                    const items = allApps.filter(a => a.kanban_column === col);
+                    return `<div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2.5 min-h-[260px]">
+                        <div class="flex justify-between font-bold border-b pb-2"><span>${col}</span><span class="text-slate-400">${items.length}</span></div>
+                        ${items.map(a => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+                            <div class="font-bold truncate">${window.CareerLense.escapeHtml(a.job_title)}</div>
+                            <div class="text-[11px] text-slate-500 truncate">${window.CareerLense.escapeHtml(a.company_name)}</div>
+                            <div class="text-[10px] font-mono text-brand-600">${window.CareerLense.escapeHtml(a.state)}</div>
+                            <select onchange="moveApp(${a.id}, this.value)" class="w-full text-[11px] px-1.5 py-1 rounded border bg-white dark:bg-slate-900">
+                                ${COLUMNS.map(c=>`<option value="${c}" ${c===a.kanban_column?'selected':''}>${c}</option>`).join('')}
+                            </select>
+                        </div>`).join('')}
+                    </div>`;
+                }).join('') + `</div>`;
+        } else if (activeView === 'table') {
+            container.innerHTML = `<div class="overflow-x-auto rounded-2xl bg-white dark:bg-slate-900 border"><table class="w-full text-left text-xs"><thead class="border-b bg-slate-50 dark:bg-slate-800"><tr><th class="p-3">Role</th><th class="p-3">Company</th><th class="p-3">Mode</th><th class="p-3">State</th><th class="p-3">Column</th><th class="p-3">Action</th></tr></thead><tbody>` +
+                allApps.map(a => `<tr class="border-b"><td class="p-3 font-bold">${window.CareerLense.escapeHtml(a.job_title)}</td><td class="p-3">${window.CareerLense.escapeHtml(a.company_name)}</td><td class="p-3">${a.mode}</td><td class="p-3 font-mono">${a.state}</td><td class="p-3">${a.kanban_column}</td><td class="p-3"><button onclick="delApp(${a.id})" class="text-rose-500 font-semibold">Delete</button></td></tr>`).join('') +
+                `</tbody></table></div>`;
+        } else {
+            const scheduled = allApps.filter(a => a.interview_at || a.follow_up_at || a.submitted_at);
+            container.innerHTML = `<div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border space-y-2">` +
+                (scheduled.length ? scheduled.map(a => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex justify-between"><span><strong>${window.CareerLense.escapeHtml(a.job_title)}</strong> @ ${window.CareerLense.escapeHtml(a.company_name)}</span><span class="font-mono text-slate-500">${(a.interview_at || a.follow_up_at || a.submitted_at).slice(0,10)}</span></div>`).join('') : '<div class="text-slate-500">No dated interviews or submissions yet.</div>') + `</div>`;
+        }
+    }
+
+    async function moveApp(id, col) {
+        await fetch(`/api/applications/${id}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({kanban_column: col})});
+        loadApplications();
+    }
+    async function delApp(id) {
+        await fetch(`/api/applications/${id}`, {method:'DELETE'});
+        loadApplications();
+    }
+    document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => { activeView = b.dataset.view; renderView(); }));
+    document.getElementById('addManualAppBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/applications', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                job_title: document.getElementById('newAppTitle').value,
+                company_name: document.getElementById('newAppCo').value,
+                job_url: document.getElementById('newAppUrl').value,
+                kanban_column: document.getElementById('newAppCol').value,
+            })
+        });
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Application added!' : d.error, d.success ? 'success' : 'error');
+        if (d.success) loadApplications();
+    });
+    document.addEventListener('DOMContentLoaded', loadApplications);
+</script>
+{% endblock %}

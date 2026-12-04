@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}AI Auto Apply &amp; Autopilot — CareerLense AI{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+{% include "partials/workspace_layout.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const workspaceRoot = document.querySelector('#workspaceSidebar + div');
+    if (workspaceRoot) {
+        const el = document.createElement('div');
+        el.className = 'max-w-5xl mx-auto space-y-6';
+        el.innerHTML = `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-extrabold">AI Auto Apply &amp; Autopilot Controls</h1>
+                    <p class="text-xs text-slate-500 mt-1">Consent-first automation. External boards without authorized submission APIs receive a complete ready-to-apply package.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <button type="button" id="apStartBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Start Autopilot</button>
+                    <button type="button" id="apPauseBtn" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white font-bold">Pause</button>
+                    <button type="button" id="apStopBtn" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Stop</button>
+                    <button type="button" id="apRevokeBtn" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-bold">Revoke Consent</button>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4 text-xs">
+                <div class="flex items-center justify-between border-b pb-3">
+                    <span class="font-bold text-sm">Autopilot Preferences</span>
+                    <span id="apStatusBadge" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">Status: —</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div><label class="block font-semibold mb-1">Mode</label><select id="ap_mode" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"><option value="manual">Manual Apply</option><option value="smart">Smart Apply (Review)</option><option value="autopilot">AI Autopilot (Authorized Direct Only)</option></select></div>
+                    <div><label class="block font-semibold mb-1">Min Compatibility (%)</label><input type="number" id="ap_score" value="70" min="40" max="95" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">Max Per Day</label><input type="number" id="ap_daily" value="5" min="1" max="25" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">Target Roles (comma-sep)</label><input id="ap_roles" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800" placeholder="Software Engineer, Backend"></div>
+                    <div><label class="block font-semibold mb-1">Excluded Companies</label><input id="ap_excl_co" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">Preferred Locations</label><input id="ap_locs" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                </div>
+                <div class="flex flex-wrap gap-4 pt-1">
+                    <label class="flex items-center gap-2"><input type="checkbox" id="ap_paid" checked> Paid Opportunities Only</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" id="ap_remote"> Remote Only</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" id="ap_approval" checked> Require Approval Before Submit</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" id="ap_optin"> I confirm explicit authorization for CareerLense Autopilot on authorized direct channels</label>
+                </div>
+                <div class="flex justify-between pt-2">
+                    <button type="button" id="apRunNowBtn" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold">Run Discovery &amp; Prep Cycle Now</button>
+                    <button type="button" id="apSaveBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Save Settings</button>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3 text-xs">
+                <h2 class="font-bold text-sm">Recent Autopilot Runs</h2>
+                <div id="apRunsList" class="space-y-2 text-slate-500">Loading...</div>
+            </div>
+        `;
+        workspaceRoot.appendChild(el);
+    }
+
+    async function loadAutopilot() {
+        const res = await fetch('/api/autopilot');
+        if (!res.ok) {
+            document.getElementById('apRunsList').innerHTML = 'Sign in to configure and run AI Auto Apply. <a href="/login" class="text-brand-600 font-bold underline">Sign In</a>';
+            return;
+        }
+        const d = await res.json();
+        const s = d.settings;
+        document.getElementById('apStatusBadge').textContent = `Status: ${s.status.toUpperCase()} (Opt-in: ${s.opt_in_confirmed ? 'Yes' : 'No'})`;
+        document.getElementById('ap_mode').value = s.mode;
+        document.getElementById('ap_score').value = s.min_compatibility_score;
+        document.getElementById('ap_daily').value = s.max_per_day;
+        document.getElementById('ap_roles').value = (s.target_roles || []).join(', ');
+        document.getElementById('ap_excl_co').value = (s.excluded_companies || []).join(', ');
+        document.getElementById('ap_locs').value = (s.preferred_locations || []).join(', ');
+        document.getElementById('ap_paid').checked = s.paid_only;
+        document.getElementById('ap_remote').checked = s.remote_only;
+        document.getElementById('ap_approval').checked = s.require_approval;
+        document.getElementById('ap_optin').checked = s.opt_in_confirmed;
+        document.getElementById('apRunsList').innerHTML = d.recent_runs.length
+            ? d.recent_runs.map(r => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex justify-between"><span>Run #${r.id} (${r.status})</span><span>Discovered: ${r.discovered} &bull; Matched: ${r.matched} &bull; Prepared: ${r.prepared} &bull; Submitted: ${r.submitted}</span></div>`).join('')
+            : 'No runs recorded yet.';
+    }
+
+    document.getElementById('apSaveBtn')?.addEventListener('click', async () => {
+        const payload = {
+            mode: document.getElementById('ap_mode').value,
+            min_compatibility_score: parseInt(document.getElementById('ap_score').value),
+            max_per_day: parseInt(document.getElementById('ap_daily').value),
+            target_roles: document.getElementById('ap_roles').value.split(',').map(x=>x.trim()).filter(Boolean),
+            excluded_companies: document.getElementById('ap_excl_co').value.split(',').map(x=>x.trim()).filter(Boolean),
+            preferred_locations: document.getElementById('ap_locs').value.split(',').map(x=>x.trim()).filter(Boolean),
+            paid_only: document.getElementById('ap_paid').checked,
+            remote_only: document.getElementById('ap_remote').checked,
+            require_approval: document.getElementById('ap_approval').checked,
+        };
+        const res = await fetch('/api/autopilot', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Autopilot preferences saved!' : d.error, d.success ? 'success' : 'error');
+        loadAutopilot();
+    });
+
+    document.getElementById('apStartBtn')?.addEventListener('click', async () => {
+        const confirm_opt_in = document.getElementById('ap_optin').checked;
+        const res = await fetch('/api/autopilot/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({confirm_opt_in})});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Autopilot active!' : d.error, d.success ? 'success' : 'warning');
+        loadAutopilot();
+    });
+    ['Pause', 'Stop', 'Revoke'].forEach(act => {
+        document.getElementById(`ap${act}Btn`)?.addEventListener('click', async () => {
+            const res = await fetch(`/api/autopilot/${act.toLowerCase()}`, {method:'POST'});
+            const d = await res.json();
+            window.CareerLense?.showToast(d.message || `Autopilot ${act.toLowerCase()}d`, 'info');
+            loadAutopilot();
+        });
+    });
+    document.getElementById('apRunNowBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/autopilot/run', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({})});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? `Prepared ${d.prepared} applications (${d.submitted} direct submitted)` : d.error, d.success ? 'success' : 'warning');
+        loadAutopilot();
+    });
+    document.addEventListener('DOMContentLoaded', loadAutopilot);
+</script>
+{% endblock %}

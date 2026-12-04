@@ -1,0 +1,72 @@
+<div class="min-h-[calc(100vh-4rem)] flex bg-slate-50 dark:bg-slate-950">
+    <!-- Collapsible Workspace Sidebar -->
+    <aside id="workspaceSidebar" aria-label="Workspace Navigation" class="workspace-sidebar hidden lg:flex flex-col w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-all duration-200">
+        <div class="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <span class="sidebar-label text-xs font-bold uppercase tracking-wider text-slate-400 px-2">CareerLense AI</span>
+            <button type="button" id="sidebarCollapseBtn" aria-label="Collapse sidebar" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto p-3 space-y-5 text-xs">
+            <div>
+                <div class="sidebar-group-title px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Workspace</div>
+                <div class="space-y-0.5">
+                    <a href="/dashboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="layout-dashboard" class="w-4 h-4 text-brand-500 shrink-0"></i><span class="sidebar-label">Dashboard</span></a>
+                    <a href="/agent" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="sparkles" class="w-4 h-4 text-indigo-500 shrink-0"></i><span class="sidebar-label">AI Career Agent</span></a>
+                    <a href="/auto-apply" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="zap" class="w-4 h-4 text-blue-500 shrink-0"></i><span class="sidebar-label">Auto Apply</span></a>
+                    <a href="/jobs" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="briefcase" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Explore Jobs</span></a>
+                    <a href="/internships" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="graduation-cap" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Internships</span></a>
+                    <a href="/applications" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="kanban" class="w-4 h-4 text-emerald-500 shrink-0"></i><span class="sidebar-label">Application Tracker</span></a>
+                </div>
+            </div>
+
+            <div>
+                <div class="sidebar-group-title px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Resume &amp; Profile</div>
+                <div class="space-y-0.5">
+                    <a href="/profile" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="user-check" class="w-4 h-4 text-brand-500 shrink-0"></i><span class="sidebar-label">Smart Profile</span></a>
+                    <a href="/resume-builder" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="file-plus" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Resume Builder</span></a>
+                    <a href="/resume-tailor" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="sliders" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Resume Tailor</span></a>
+                    <a href="/ats-resume-checker" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="file-check-2" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">ATS Checker</span></a>
+                    <a href="/cover-letter-generator" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="pen-tool" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Cover Letters</span></a>
+                    <a href="/portfolio-builder" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="globe" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Portfolio Builder</span></a>
+                </div>
+            </div>
+
+            <div>
+                <div class="sidebar-group-title px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Career Development</div>
+                <div class="space-y-0.5">
+                    <a href="/interview-coach" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="mic" class="w-4 h-4 text-violet-500 shrink-0"></i><span class="sidebar-label">AI Interview Coach</span></a>
+                    <a href="/academy" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="book-open" class="w-4 h-4 text-amber-500 shrink-0"></i><span class="sidebar-label">Career Academy</span></a>
+                    <a href="/career-roadmap" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="map" class="w-4 h-4 text-emerald-500 shrink-0"></i><span class="sidebar-label">Skill Gap &amp; Roadmap</span></a>
+                    <a href="/github-analyzer" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="github" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">GitHub Analyzer</span></a>
+                    <a href="/companies" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="building-2" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Company Research</span></a>
+                    <a href="/analytics" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Career Analytics</span></a>
+                </div>
+            </div>
+
+            <div>
+                <div class="sidebar-group-title px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Account &amp; Portals</div>
+                <div class="space-y-0.5">
+                    <a href="/notifications" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="bell" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Notifications</span></a>
+                    <a href="/referrals" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="gift" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Refer and Earn</span></a>
+                    <a href="/subscription" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="credit-card" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Subscription</span></a>
+                    <a href="/integrations" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="plug" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Integrations</span></a>
+                    <a href="/community" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="users" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Community</span></a>
+                    <a href="/settings" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="settings" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Privacy &amp; Settings</span></a>
+                    <a href="/help" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"><i data-lucide="help-circle" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="sidebar-label">Help &amp; Support</span></a>
+                </div>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Workspace Main Container -->
+    <div class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+        <div class="lg:hidden mb-4">
+            <button type="button" id="mobileSidebarOpenBtn" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                <i data-lucide="panel-left" class="w-4 h-4"></i> Workspace Menu
+            </button>
+        </div>
+        {% block workspace_content %}{% endblock %}
+    </div>
+</div>

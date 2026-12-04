@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Career Onboarding — CareerLense AI{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-2xl mx-auto p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-xl font-extrabold">Intelligent Career Onboarding</h1>
+                <p class="text-xs text-slate-500">Step <span id="obStepNum">1</span> of 8 — Build your AI Career Twin</p>
+            </div>
+            <button type="button" id="obSkipBtn" class="text-xs font-semibold text-slate-500 hover:underline">Skip to Dashboard</button>
+        </div>
+
+        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="obProgressBar" class="h-full bg-brand-600 transition-all" style="width: 12.5%"></div>
+        </div>
+
+        <div id="obStepBody" class="space-y-4 text-xs"></div>
+
+        <div class="flex justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button type="button" id="obPrevBtn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Back</button>
+            <button type="button" id="obNextBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Continue</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let step = 1;
+    let state = { confirmed_data: null, target_roles: [], preferred_locations: [], remote_preference: 'any', employment_types: ['full_time'], expected_salary_min: '' };
+
+    function renderStep() {
+        document.getElementById('obStepNum').textContent = step;
+        document.getElementById('obProgressBar').style.width = `${(step / 8) * 100}%`;
+        const b = document.getElementById('obStepBody');
+        if (step === 1) {
+            b.innerHTML = `<h2 class="font-bold text-sm">1. Upload Resume or Start Manually</h2><p class="text-slate-500">Upload PDF, DOCX, TXT, or PNG/JPG for instant AI extraction.</p><input type="file" id="obFile" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" class="block w-full text-xs">`;
+            document.getElementById('obFile').addEventListener('change', async (e) => {
+                const fd = new FormData(); fd.append('resume', e.target.files[0]);
+                const r = await fetch('/api/resume/upload', {method:'POST', body: fd});
+                const d = await r.json();
+                if (d.success) { state.confirmed_data = d.structured_data; step = 2; renderStep(); window.CareerLense?.showToast('Resume extracted!', 'success'); }
+                else window.CareerLense?.showToast(d.error || 'Upload error', 'error');
+            });
+        } else if (step === 2 || step === 3) {
+            const pi = (state.confirmed_data && state.confirmed_data.personal_info) || {};
+            b.innerHTML = `<h2 class="font-bold text-sm">${step}. Confirm Extracted Profile Details</h2>
+                <input id="obName" value="${window.CareerLense.escapeHtml(pi.full_name||'')}" placeholder="Full Name" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <input id="obTitle" value="${window.CareerLense.escapeHtml(pi.title||'')}" placeholder="Headline / Target Title" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <textarea id="obSummary" rows="3" placeholder="Summary" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">${window.CareerLense.escapeHtml(pi.summary||'')}</textarea>`;
+        } else if (step === 4) {
+            b.innerHTML = `<h2 class="font-bold text-sm">4. Select Target Job Roles</h2><input id="obRoles" value="${state.target_roles.join(', ')}" placeholder="e.g. Backend Engineer, AI Intern, Full-Stack Developer" class="w-full px-3 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">`;
+        } else if (step === 5) {
+            b.innerHTML = `<h2 class="font-bold text-sm">5. Preferred Locations &amp; Work Mode</h2>
+                <input id="obLocs" value="${state.preferred_locations.join(', ')}" placeholder="e.g. Bengaluru, Remote, Hyderabad" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <select id="obRemote" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"><option value="any">Any</option><option value="remote">Remote Only</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select>`;
+        } else if (step === 6) {
+            b.innerHTML = `<h2 class="font-bold text-sm">6. Employment Preferences</h2>
+                <div class="grid grid-cols-2 gap-2">${['full_time','internship','part_time','contract','freelance'].map(t => `<label class="p-2.5 rounded-xl border flex items-center gap-2"><input type="checkbox" class="ob-emp" value="${t}" ${state.employment_types.includes(t)?'checked':''}> ${t.replace('_',' ')}</label>`).join('')}</div>`;
+        } else if (step === 7) {
+            b.innerHTML = `<h2 class="font-bold text-sm">7. Expected Annual Salary or Monthly Stipend (INR)</h2><input type="number" id="obSalary" value="${state.expected_salary_min}" placeholder="e.g. 800000 or 25000" class="w-full px-3 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">`;
+        } else {
+            b.innerHTML = `<h2 class="font-bold text-sm">8. Career Dashboard Ready</h2><p class="text-slate-500">Click Finish to save your Career Twin and launch your personalized dashboard.</p>`;
+        }
+    }
+
+    document.getElementById('obPrevBtn').addEventListener('click', () => { if (step > 1) { step--; renderStep(); } });
+    document.getElementById('obNextBtn').addEventListener('click', async () => {
+        if (step === 2 || step === 3) {
+            state.confirmed_data = state.confirmed_data || { personal_info: {} };
+            state.confirmed_data.personal_info = {
+                ...(state.confirmed_data.personal_info || {}),
+                full_name: document.getElementById('obName')?.value.trim() || '',
+                title: document.getElementById('obTitle')?.value.trim() || '',
+                summary: document.getElementById('obSummary')?.value.trim() || '',
+            };
+        } else if (step === 4) {
+            state.target_roles = (document.getElementById('obRoles')?.value || '').split(',').map(s=>s.trim()).filter(Boolean);
+        } else if (step === 5) {
+            state.preferred_locations = (document.getElementById('obLocs')?.value || '').split(',').map(s=>s.trim()).filter(Boolean);
+            state.remote_preference = document.getElementById('obRemote')?.value || 'any';
+        } else if (step === 6) {
+            state.employment_types = Array.from(document.querySelectorAll('.ob-emp:checked')).map(c=>c.value);
+        } else if (step === 7) {
+            const v = parseInt(document.getElementById('obSalary')?.value || '');
+            state.expected_salary_min = isNaN(v) ? null : v;
+        }
+
+        if (step < 8) {
+            step++;
+            await fetch('/api/auth/onboarding', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({step, ...state})});
+            renderStep();
+        } else {
+            await fetch('/api/auth/onboarding', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({step: 8, complete: true, ...state})});
+            window.location.href = '/dashboard';
+        }
+    });
+    document.getElementById('obSkipBtn').addEventListener('click', async () => {
+        await fetch('/api/auth/onboarding', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({skip_remaining: true})});
+        window.location.href = '/dashboard';
+    });
+    renderStep();
+</script>
+{% endblock %}

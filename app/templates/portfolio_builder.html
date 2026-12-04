@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}AI Portfolio Website Builder — CareerLense{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-4 text-xs">
+            <h1 class="text-2xl font-extrabold">AI Portfolio Website Builder</h1>
+            <p class="text-slate-500">Private by default. Publish at a custom CareerLense URL only when you explicitly toggle publishing on.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="pf_slug" placeholder="Portfolio URL slug" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <select id="pf_tpl" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"><option value="modern">Modern</option><option value="minimal">Minimal</option></select>
+                <div class="flex items-center gap-3"><label class="flex items-center gap-1.5"><input type="checkbox" id="pf_pub"> Publish Publicly</label><label class="flex items-center gap-1.5"><input type="checkbox" id="pf_idx"> Search Index</label></div>
+            </div>
+            <input id="pf_name" placeholder="Display Name" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+            <input id="pf_title" placeholder="Headline" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+            <textarea id="pf_bio" rows="3" placeholder="About / Bio" class="w-full p-3 rounded-xl border bg-slate-50 dark:bg-slate-800"></textarea>
+            <div class="flex justify-between items-center">
+                <a id="pfPublicLink" href="#" class="hidden text-brand-600 font-bold underline" target="_blank">View Live Portfolio &rarr;</a>
+                <button type="button" id="pfSaveBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Save Portfolio</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const res = await fetch('/api/portfolio');
+        if (!res.ok) return;
+        const { portfolio } = await res.json();
+        document.getElementById('pf_slug').value = portfolio.slug || '';
+        document.getElementById('pf_tpl').value = portfolio.template || 'modern';
+        document.getElementById('pf_pub').checked = !!portfolio.is_published;
+        document.getElementById('pf_idx').checked = !!portfolio.allow_indexing;
+        const pi = (portfolio.data && portfolio.data.personal_info) || {};
+        document.getElementById('pf_name').value = pi.full_name || '';
+        document.getElementById('pf_title').value = pi.title || '';
+        document.getElementById('pf_bio').value = pi.summary || '';
+        if (portfolio.is_published) {
+            const l = document.getElementById('pfPublicLink');
+            l.href = `/p/${portfolio.slug}`;
+            l.classList.remove('hidden');
+        }
+    });
+
+    document.getElementById('pfSaveBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/portfolio', {
+            method:'PUT', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                slug: document.getElementById('pf_slug').value,
+                template: document.getElementById('pf_tpl').value,
+                is_published: document.getElementById('pf_pub').checked,
+                allow_indexing: document.getElementById('pf_idx').checked,
+                data: { personal_info: { full_name: document.getElementById('pf_name').value, title: document.getElementById('pf_title').value, summary: document.getElementById('pf_bio').value } }
+            })
+        });
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Portfolio updated!' : (d.error || 'Sign in required'), d.success ? 'success' : 'warning');
+        if (d.public_url) { const l = document.getElementById('pfPublicLink'); l.href = d.public_url; l.classList.remove('hidden'); }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}{{ seo_title }}{% endblock %}
+{% block meta_description %}{{ seo_desc }}{% endblock %}
+
+{% block content %}
+<div class="py-10 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <!-- Header + Semantic Search Bar -->
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{{ page_heading }}</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Search naturally (e.g., "remote paid AI internships for computer science students") or filter by eligibility and stack.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <button type="button" id="openSyncFeedBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Public ATS Feed
+                    </button>
+                    <button type="button" id="saveAlertBtn" class="px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 font-semibold flex items-center gap-1.5">
+                        <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i> Create Job Alert
+                    </button>
+                </div>
+            </div>
+
+            <form id="jobSearchForm" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs">
+                <input type="text" id="f_q" value="{{ preset_filters.get('q', '') }}" placeholder="Natural language query, role, or keyword..." class="md:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                <input type="text" id="f_skills" placeholder="Skills (e.g. Python, React)" class="md:col-span-3 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                <input type="text" id="f_city" placeholder="City or Country" class="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                <button type="submit" class="md:col-span-2 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold">Search Jobs</button>
+            </form>
+
+            <!-- Structured Filters -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs pt-1">
+                <select id="f_work_mode" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <option value="">Any Work Mode</option>
+                    <option value="remote" {% if preset_filters.get('work_mode') == 'remote' %}selected{% endif %}>Remote</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="onsite">On-site</option>
+                </select>
+                <select id="f_category" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <option value="">All Categories</option>
+                    <option value="full_time">Full-time</option>
+                    <option value="internship" {% if preset_filters.get('category') == 'internship' %}selected{% endif %}>Internship</option>
+                    <option value="paid_internship">Paid Internship</option>
+                    <option value="part_time">Part-time</option>
+                    <option value="freelance">Freelance</option>
+                    <option value="graduate">Graduate</option>
+                    <option value="apprenticeship">Apprenticeship</option>
+                    <option value="fellowship">Fellowship</option>
+                </select>
+                <input type="number" id="f_salary_min" placeholder="Min Salary / yr" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                <input type="number" id="f_stipend_min" placeholder="Min Stipend / mo" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 cursor-pointer"><input type="checkbox" id="f_freshers" {% if preset_filters.get('freshers') %}checked{% endif %}> Freshers</label>
+                <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 cursor-pointer"><input type="checkbox" id="f_paid_only" {% if preset_filters.get('paid_only') %}checked{% endif %}> Paid Only</label>
+                <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 cursor-pointer"><input type="checkbox" id="f_direct_apply"> Direct Apply</label>
+            </div>
+        </div>
+
+        <!-- Authorized Public Feed Sync Drawer -->
+        <div id="syncFeedBox" class="hidden p-5 rounded-2xl bg-white dark:bg-slate-900 border border-brand-200 dark:border-brand-800 text-xs space-y-3">
+            <div class="font-bold text-sm">Import Live Jobs from Public Greenhouse / Lever Company Boards</div>
+            <p class="text-slate-500">Uses official public JSON feeds only — never scrapes restricted pages or bypasses CAPTCHAs.</p>
+            <div class="flex flex-wrap gap-2">
+                <select id="syncSourceType" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <option value="greenhouse">Greenhouse Public Board</option>
+                    <option value="lever">Lever Public Board</option>
+                </select>
+                <input type="text" id="syncBoardToken" placeholder="Board token / slug (e.g. stripe, figma)" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                <button type="button" id="runSyncBtn" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">Sync Now</button>
+            </div>
+        </div>
+
+        <!-- Results List -->
+        <div id="jobsListContainer" class="space-y-4">
+            {% if initial_jobs %}
+                {% for j in initial_jobs %}
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
+                    <div class="space-y-1.5 max-w-2xl">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a href="/jobs/{{ j.slug }}" class="font-bold text-base text-slate-900 dark:text-white hover:text-brand-600">{{ j.title }}</a>
+                            <span class="px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-semibold">{{ j.work_mode|capitalize }}</span>
+                            {% if j.verified_employer %}<span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 font-semibold">Verified</span>{% endif %}
+                        </div>
+                        <div class="text-slate-500 dark:text-slate-400">{{ j.company_name }} &bull; {{ j.location_normalized or 'Remote' }} &bull; Source: {{ j.source_provenance }}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="/jobs/{{ j.slug }}" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white font-bold">View &amp; Match</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3 text-xs">
+                    <p class="font-bold text-sm">No active jobs match these filters yet.</p>
+                    <p class="text-slate-500">Sign in to sync an authorized Greenhouse/Lever board, or publish roles via CareerLense Hire.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        <div id="jobsPagination" class="flex items-center justify-center gap-2 text-xs"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentPage = 1;
+    async function loadJobs(page = 1) {
+        currentPage = page;
+        const params = new URLSearchParams();
+        const map = {
+            q: 'f_q', skills: 'f_skills', city: 'f_city', work_mode: 'f_work_mode',
+            category: 'f_category', salary_min: 'f_salary_min', stipend_min: 'f_stipend_min'
+        };
+        for (const [k, id] of Object.entries(map)) {
+            const v = document.getElementById(id)?.value.trim();
+            if (v) params.set(k, v);
+        }
+        if (document.getElementById('f_freshers')?.checked) params.set('freshers', '1');
+        if (document.getElementById('f_paid_only')?.checked) params.set('paid_only', '1');
+        if (document.getElementById('f_direct_apply')?.checked) params.set('direct_apply', '1');
+        params.set('page', page);
+
+        const res = await fetch(`/api/jobs/search?${params.toString()}`);
+        const data = await res.json();
+        const container = document.getElementById('jobsListContainer');
+        if (!data.jobs || data.jobs.length === 0) {
+            container.innerHTML = '<div class="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">No active jobs found matching your filters.</div>';
+            document.getElementById('jobsPagination').innerHTML = '';
+            return;
+        }
+        container.innerHTML = data.jobs.map(j => {
+            const compat = j.compatibility ? `<span class="px-2.5 py-1 rounded-full ${j.compatibility.eligibility_passed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'} font-bold">${j.compatibility.overall_score}% Match</span>` : '';
+            const risk = j.risk_score >= 35 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">Risk Flagged</span>` : '';
+            return `
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div class="space-y-1.5 max-w-2xl">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="/jobs/${window.CareerLense.escapeHtml(j.slug)}" class="font-bold text-base text-slate-900 dark:text-white hover:text-brand-600">${window.CareerLense.escapeHtml(j.title)}</a>
+                        <span class="px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-semibold">${window.CareerLense.escapeHtml(j.work_mode)}</span>
+                        ${compat} ${risk}
+                    </div>
+                    <div class="text-slate-500 dark:text-slate-400">${window.CareerLense.escapeHtml(j.company_name)} &bull; ${window.CareerLense.escapeHtml(j.location_normalized || 'Remote')} &bull; Source: ${window.CareerLense.escapeHtml(j.source_provenance)}</div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">${(j.skills_required || []).slice(0, 5).map(s => `<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">${window.CareerLense.escapeHtml(s)}</span>`).join('')}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="saveJob(${j.id})" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Save</button>
+                    <a href="/jobs/${window.CareerLense.escapeHtml(j.slug)}" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white font-bold">View &amp; Apply</a>
+                </div>
+            </div>`;
+        }).join('');
+
+        const pag = document.getElementById('jobsPagination');
+        pag.innerHTML = `<span>Page ${data.page} of ${data.pages} (${data.total} jobs)</span>` +
+            (data.page > 1 ? `<button onclick="loadJobs(${data.page - 1})" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border">Prev</button>` : '') +
+            (data.page < data.pages ? `<button onclick="loadJobs(${data.page + 1})" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border">Next</button>` : '');
+    }
+
+    async function saveJob(id) {
+        const res = await fetch('/api/jobs/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({job_id: id})});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Job saved!' : (d.error || 'Login required'), d.success ? 'success' : 'warning');
+    }
+
+    document.getElementById('jobSearchForm')?.addEventListener('submit', (e) => { e.preventDefault(); loadJobs(1); });
+    document.getElementById('openSyncFeedBtn')?.addEventListener('click', () => document.getElementById('syncFeedBox').classList.toggle('hidden'));
+    document.getElementById('runSyncBtn')?.addEventListener('click', async () => {
+        const source_type = document.getElementById('syncSourceType').value;
+        const token = document.getElementById('syncBoardToken').value.trim();
+        const res = await fetch('/api/jobs/sync', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({source_type, token})});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? `Synced ${d.created} new, ${d.updated} updated jobs` : (d.error || 'Sync failed'), d.success ? 'success' : 'error');
+        if (d.success) loadJobs(1);
+    });
+    document.getElementById('saveAlertBtn')?.addEventListener('click', async () => {
+        const query = document.getElementById('f_q').value.trim();
+        const res = await fetch('/api/jobs/alerts', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name: query || 'Custom Alert', query})});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Job alert created!' : (d.error || 'Sign in to create alerts'), d.success ? 'success' : 'warning');
+    });
+    document.addEventListener('DOMContentLoaded', () => loadJobs(1));
+</script>
+{% endblock %}

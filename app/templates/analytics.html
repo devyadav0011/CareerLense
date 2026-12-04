@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Career Analytics — CareerLense{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}{% include "partials/workspace_layout.html" %}{% endblock %}
+{% block scripts %}
+<script>
+    const workspaceRoot = document.querySelector('#workspaceSidebar + div');
+    if (workspaceRoot) {
+        const div = document.createElement('div'); div.className = 'max-w-5xl mx-auto space-y-6 text-xs';
+        div.innerHTML = `<div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border"><h1 class="text-2xl font-extrabold">Career &amp; Application Analytics</h1><p class="text-slate-500 mt-1">Computed from your actual database activity.</p></div><div id="analyticsMetrics" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>`;
+        workspaceRoot.appendChild(div);
+    }
+    document.addEventListener('DOMContentLoaded', async () => {
+        const res = await fetch('/api/applications/analytics');
+        const box = document.getElementById('analyticsMetrics');
+        if (!res.ok) { box.innerHTML = '<div class="col-span-full p-6 rounded-2xl bg-white dark:bg-slate-900 border">Sign in to view application conversion analytics.</div>'; return; }
+        const a = await res.json();
+        box.innerHTML = [
+            ['Total Applications', a.total_applications], ['Submitted', a.submitted_applications],
+            ['Pending Review / Info', a.pending_applications], ['Interview Invitations', a.interview_invitations],
+            ['Response Rate', a.response_rate_pct + '%'], ['Interview Conversion', a.interview_conversion_pct + '%']
+        ].map(([k,v])=>`<div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border"><div class="text-slate-400 font-bold uppercase text-[10px]">${k}</div><div class="text-3xl font-black mt-1">${v}</div></div>`).join('');
+    });
+</script>
+{% endblock %}

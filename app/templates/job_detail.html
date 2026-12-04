@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} at {{ job.company_name }} — CareerLense{% endblock %}
+{% block meta_description %}{{ job.title }} ({{ job.work_mode }}) at {{ job.company_name }} in {{ job.location_normalized or 'Remote' }}. View AI compatibility and apply safely.{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "JobPosting",
+  "title": {{ job.title|tojson }},
+  "description": {{ job.description[:2000]|tojson }},
+  "datePosted": {{ (job.posted_at.strftime('%Y-%m-%d') if job.posted_at else '2026-01-01')|tojson }},
+  "employmentType": {{ job.category|upper|tojson }},
+  "hiringOrganization": {
+    "@type": "Organization",
+    "name": {{ job.company_name|tojson }}
+  },
+  "jobLocationType": {{ ('TELECOMMUTE' if job.work_mode == 'remote' else 'ONSITE')|tojson }}
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="py-10 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="text-xs text-slate-500 flex items-center gap-2">
+            <a href="/jobs" class="hover:underline">Jobs</a> <span>/</span> <span>{{ job.company_name }}</span> <span>/</span> <span class="text-slate-900 dark:text-white font-semibold">{{ job.title }}</span>
+        </div>
+
+        {% if job.risk_score >= 35 %}
+        <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-300">
+            <strong>Trust &amp; Safety Notice (Risk Score {{ job.risk_score }}/100):</strong>
+            {{ (job.risk_flags_json or ['Suspicious indicators detected'])|join('; ') }}. Never pay upfront fees or share financial credentials.
+        </div>
+        {% endif %}
+
+        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="space-y-1.5">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{{ job.title }}</h1>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">
+                        <a href="/companies/{{ job.company.slug if job.company else job.company_name|lower|replace(' ', '-') }}" class="font-semibold hover:underline">{{ job.company_name }}</a>
+                        &bull; {{ job.location_normalized or 'Remote' }} &bull; {{ job.work_mode|capitalize }}
+                    </p>
+                    <p class="text-[11px] text-slate-400">Source: {{ job.source_provenance }} &bull; Verified: {{ job.last_verified_at.strftime('%Y-%m-%d') if job.last_verified_at else 'Recently' }}</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <button type="button" id="prepareSmartBtn" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold">Prepare with CareerLense AI</button>
+                    <a href="{{ job.apply_url }}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Original Apply URL &rarr;</a>
+                    <button type="button" id="reportScamBtn" class="px-3 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 font-semibold">Report</button>
+                </div>
+            </div>
+
+            <div id="jobMatchPanel" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+                Checking compatibility against your active resume/profile...
+            </div>
+
+            <div class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                {{ job.description }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const jobId = {{ job.id }};
+    document.addEventListener('DOMContentLoaded', async () => {
+        const panel = document.getElementById('jobMatchPanel');
+        const res = await fetch('/api/jobs/match', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({job_id: jobId})});
+        const data = await res.json();
+        if (!res.ok) {
+            panel.innerHTML = `<div class="flex items-center justify-between"><span>Upload or build a resume to see your personalized 7-factor compatibility breakdown.</span><a href="/analyzer" class="font-bold text-brand-600 underline">Upload Resume</a></div>`;
+            return;
+        }
+        const r = data.result;
+        panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-bold text-sm">AI Compatibility: <span class="text-brand-600">${r.overall_score}%</span> ${r.eligibility_passed ? '&#10003; Eligible' : '&#9888; Eligibility Issue'}</span>
+                <span class="text-[11px] text-slate-400">Estimate only, not a hiring probability.</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+                ${(r.matched_skills||[]).map(s => `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">&#10003; ${window.CareerLense.escapeHtml(s)}</span>`).join('')}
+                ${(r.missing_skills||[]).map(s => `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">&#9888; ${window.CareerLense.escapeHtml(s)}</span>`).join('')}
+            </div>
+            ${r.eligibility_issues?.length ? `<div class="text-rose-600 font-semibold">Mandatory Checks: ${window.CareerLense.escapeHtml(r.eligibility_issues.join(' '))}</div>` : ''}
+        `;
+    });
+
+    document.getElementById('prepareSmartBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/applications/prepare', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({job_id: jobId, mode: 'smart'})
+        });
+        const d = await res.json();
+        if (res.status === 401) {
+            window.CareerLense?.showToast('Sign in to prepare and track applications.', 'warning');
+            setTimeout(() => window.location.href = '/login', 800);
+            return;
+        }
+        window.CareerLense?.showToast(d.success ? 'Application package prepared!' : d.error, d.success ? 'success' : 'error');
+        if (d.success) setTimeout(() => window.location.href = '/applications', 700);
+    });
+
+    document.getElementById('reportScamBtn')?.addEventListener('click', async () => {
+        const reason = prompt('Reason for reporting (e.g., fee requested, suspicious link, expired):', 'suspicious_listing');
+        if (!reason) return;
+        const res = await fetch(`/api/jobs/${jobId}/report`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({reason})});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.message || d.error, d.success ? 'info' : 'error');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Smart Profile &amp; AI Career Twin — CareerLense{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+{% include "partials/workspace_layout.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const workspaceRoot = document.querySelector('#workspaceSidebar + div');
+    if (workspaceRoot) {
+        const container = document.createElement('div');
+        container.className = 'max-w-4xl mx-auto space-y-6';
+        container.innerHTML = `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div><h1 class="text-2xl font-extrabold">Smart Profile &amp; AI Career Twin</h1><p class="text-xs text-slate-500">Persistent confirmed profile used across Job Matching, Resume Tailor, and Auto Apply.</p></div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <button type="button" id="syncResumeBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Import from Active Resume</button>
+                    <a href="/api/profile/export" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Export JSON</a>
+                </div>
+            </div>
+
+            <form id="smartProfileForm" class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block font-semibold mb-1">Full Name</label><input id="sp_name" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">Headline</label><input id="sp_headline" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">Phone</label><input id="sp_phone" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">Location</label><input id="sp_location" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">Work Authorization</label><input id="sp_auth" placeholder="e.g. Authorized in India" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">Notice Period / Availability</label><input id="sp_notice" placeholder="e.g. Immediate / 30 days" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">GitHub URL</label><input id="sp_github" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div><label class="block font-semibold mb-1">LinkedIn URL</label><input id="sp_linkedin" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div class="sm:col-span-2"><label class="block font-semibold mb-1">Target Roles (comma-separated)</label><input id="sp_roles" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div class="sm:col-span-2"><label class="block font-semibold mb-1">Skills (comma-separated)</label><input id="sp_skills" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></div>
+                    <div class="sm:col-span-2"><label class="block font-semibold mb-1">Career Goals &amp; Summary</label><textarea id="sp_goals" rows="3" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"></textarea></div>
+                </div>
+                <div class="flex justify-between items-center pt-2">
+                    <button type="button" id="deleteAccountBtn" class="text-rose-600 font-semibold hover:underline">Delete Account &amp; Data</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Save Smart Profile</button>
+                </div>
+            </form>
+        `;
+        workspaceRoot.appendChild(container);
+    }
+
+    async function loadProfile() {
+        const res = await fetch('/api/profile');
+        if (!res.ok) return;
+        const d = await res.json();
+        const p = d.profile || {}; const pr = d.preferences || {};
+        document.getElementById('sp_name').value = p.full_name || '';
+        document.getElementById('sp_headline').value = p.headline || '';
+        document.getElementById('sp_phone').value = p.phone || '';
+        document.getElementById('sp_location').value = p.location || '';
+        document.getElementById('sp_auth').value = p.work_authorization || '';
+        document.getElementById('sp_notice').value = p.notice_period || '';
+        document.getElementById('sp_github').value = p.github_url || '';
+        document.getElementById('sp_linkedin').value = p.linkedin_url || '';
+        document.getElementById('sp_goals').value = p.career_goals || p.summary || '';
+        document.getElementById('sp_roles').value = (pr.target_roles || []).join(', ');
+        document.getElementById('sp_skills').value = (d.skills || []).map(s=>s.name).join(', ');
+    }
+
+    document.getElementById('smartProfileForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            profile: {
+                full_name: document.getElementById('sp_name').value,
+                headline: document.getElementById('sp_headline').value,
+                phone: document.getElementById('sp_phone').value,
+                location: document.getElementById('sp_location').value,
+                work_authorization: document.getElementById('sp_auth').value,
+                notice_period: document.getElementById('sp_notice').value,
+                github_url: document.getElementById('sp_github').value,
+                linkedin_url: document.getElementById('sp_linkedin').value,
+                career_goals: document.getElementById('sp_goals').value,
+            },
+            preferences: { target_roles: document.getElementById('sp_roles').value.split(',').map(s=>s.trim()).filter(Boolean) },
+            skills: document.getElementById('sp_skills').value.split(',').map(s=>({name: s.trim()})).filter(s=>s.name),
+        };
+        const res = await fetch('/api/profile', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Smart Profile updated!' : (d.error || 'Failed'), d.success ? 'success' : 'error');
+    });
+
+    document.getElementById('syncResumeBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/profile/sync-from-session', {method:'POST'});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Imported from active resume!' : d.error, d.success ? 'success' : 'warning');
+        if (d.success) loadProfile();
+    });
+
+    document.getElementById('deleteAccountBtn')?.addEventListener('click', async () => {
+        if (!confirm('Permanently delete your CareerLense account and all stored data? This cannot be undone.')) return;
+        const res = await fetch('/api/profile/account', {method:'DELETE'});
+        if (res.ok) window.location.href = '/';
+    });
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+</script>
+{% endblock %}

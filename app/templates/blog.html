@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Career Blog &amp; Interview Guides — CareerLense{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-6xl mx-auto space-y-8">
+        <div><h1 class="text-3xl font-extrabold">CareerLense Career Blog</h1><p class="text-xs text-slate-500 mt-1">Resume tips, interview prep, AI careers, campus placements &amp; salary research.</p></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+            {% for post in posts %}
+            <a href="/blog/{{ post.slug }}" class="p-6 rounded-2xl bg-white dark:bg-slate-900 border hover:border-brand-500 space-y-2">
+                <span class="text-[10px] font-bold uppercase text-brand-600">{{ post.category }}</span>
+                <h2 class="font-bold text-base">{{ post.title }}</h2>
+                <p class="text-slate-500">{{ post.excerpt or '' }}</p>
+            </a>
+            {% else %}
+            <div class="col-span-full p-8 rounded-2xl bg-white dark:bg-slate-900 border text-center text-slate-500">No published articles yet. Admins can publish articles from <a href="/admin" class="text-brand-600 underline font-semibold">Admin CMS</a>.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

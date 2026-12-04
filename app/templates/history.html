@@ -1,38 +1,67 @@
 {% extends "base.html" %}
-
 {% block title %}Analysis History — CareerLense{% endblock %}
-
-{% block meta_robots %}
-<meta name="robots" content="noindex, nofollow">
-{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block content %}
 <div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white p-0.5 shadow-xs border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center">
-                <img src="{{ icon_path }}" alt="CareerLense" class="w-full h-full object-contain">
-            </div>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Analysis &amp; Match History</h1>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Review historical resume quality trends and job match scores.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Your current session evaluation plus saved account resume analyses.</p>
             </div>
+            <a href="/results" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Latest Session Results</a>
         </div>
 
-        <div id="historyContainer" class="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center space-y-4">
-            <i data-lucide="history" class="w-10 h-10 text-slate-400 mx-auto"></i>
-            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-200">Session Evaluation History</h3>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">
-                Current session results are retained in local memory. You can view your latest score breakdown directly on the Results page.
-            </p>
-            <div class="pt-2">
-                <a href="{{ url_for('main.results') }}" class="inline-flex px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 shadow-sm">
-                    View Latest Results
-                </a>
-            </div>
+        <div id="sessionSummaryCard" class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs">
+            Loading current session...
         </div>
 
+        <div id="savedHistoryList" class="space-y-3"></div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const sCard = document.getElementById('sessionSummaryCard');
+        const listEl = document.getElementById('savedHistoryList');
+        try {
+            const curRes = await fetch('/api/resume/current');
+            const cur = await curRes.json();
+            if (cur.resume) {
+                const sc = cur.resume.scores?.overall_score ?? '—';
+                const ats = cur.resume.ats?.ats_score ?? '—';
+                sCard.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3"><div><div class="font-bold text-sm">Active Session: ${window.CareerLense.escapeHtml(cur.resume.filename || 'Current Resume')}</div><div class="text-slate-500 mt-1">Resume Quality: <strong>${sc}/100</strong> &bull; ATS Readability: <strong>${ats}%</strong></div></div><a href="/results" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">View Full Breakdown</a></div>`;
+            } else {
+                sCard.innerHTML = `<div class="text-slate-500">No active session resume. <a href="/analyzer" class="text-brand-600 font-bold underline">Upload a resume</a> to generate an evaluation.</div>`;
+            }
+
+            const savedRes = await fetch('/api/auth/saved-resumes');
+            if (savedRes.ok) {
+                const sd = await savedRes.json();
+                if (sd.resumes?.length) {
+                    listEl.innerHTML = sd.resumes.map(r => `
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs">
+                            <div>
+                                <div class="font-bold text-sm">${window.CareerLense.escapeHtml(r.title)}</div>
+                                <div class="text-slate-400 mt-1">Score: ${r.latest_analysis ? r.latest_analysis.overall_score + '/100' : 'Unanalyzed'} &bull; ATS: ${r.latest_analysis ? r.latest_analysis.ats_style_score + '%' : '—'}</div>
+                            </div>
+                            <button onclick="loadIntoSession(${r.id})" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white font-bold">Load in Workspace</button>
+                        </div>
+                    `).join('');
+                }
+            }
+        } catch (e) {}
+    });
+
+    async function loadIntoSession(id) {
+        const res = await fetch(`/api/auth/saved-resumes/${id}/load`, {method:'POST'});
+        if (res.ok) {
+            window.CareerLense?.showToast('Loaded resume into active workspace!', 'success');
+            setTimeout(() => window.location.href = '/builder', 500);
+        }
+    }
+</script>
 {% endblock %}

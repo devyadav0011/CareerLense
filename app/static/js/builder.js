@@ -214,25 +214,44 @@
     function populateForm(data) {
         if (!data) return;
 
-        // Personal info
+        // Personal info (populate model directly as well as DOM inputs for /preview compatibility)
         const pi = data.personal_info || {};
-        setInputValue('pi_fullName', pi.full_name || '');
-        setInputValue('pi_title', pi.title || '');
-        setInputValue('pi_email', pi.email || '');
-        setInputValue('pi_phone', pi.phone || '');
-        setInputValue('pi_location', pi.location || '');
-        setInputValue('pi_linkedin', pi.linkedin || '');
-        setInputValue('pi_github', pi.github || '');
-        setInputValue('pi_portfolio', pi.portfolio || '');
-        setInputValue('pi_summary', pi.summary || '');
+        resumeData.personal_info = {
+            full_name: pi.full_name || '',
+            title: pi.title || '',
+            email: pi.email || '',
+            phone: pi.phone || '',
+            location: pi.location || '',
+            linkedin: pi.linkedin || '',
+            github: pi.github || '',
+            portfolio: pi.portfolio || '',
+            summary: pi.summary || ''
+        };
+        setInputValue('pi_fullName', resumeData.personal_info.full_name);
+        setInputValue('pi_title', resumeData.personal_info.title);
+        setInputValue('pi_email', resumeData.personal_info.email);
+        setInputValue('pi_phone', resumeData.personal_info.phone);
+        setInputValue('pi_location', resumeData.personal_info.location);
+        setInputValue('pi_linkedin', resumeData.personal_info.linkedin);
+        setInputValue('pi_github', resumeData.personal_info.github);
+        setInputValue('pi_portfolio', resumeData.personal_info.portfolio);
+        setInputValue('pi_summary', resumeData.personal_info.summary);
 
         // Skills
         const sk = data.skills || {};
-        setInputValue('skills_lang', (sk.programming_languages || []).join(', '));
-        setInputValue('skills_frameworks', (sk.frameworks || []).join(', '));
-        setInputValue('skills_databases', (sk.databases || []).join(', '));
-        setInputValue('skills_cloud', (sk.cloud || []).join(', '));
-        setInputValue('skills_tools', (sk.tools || []).join(', '));
+        resumeData.skills = {
+            programming_languages: [...(sk.programming_languages || [])],
+            frameworks: [...(sk.frameworks || [])],
+            databases: [...(sk.databases || [])],
+            cloud: [...(sk.cloud || [])],
+            tools: [...(sk.tools || [])],
+            all: [...(sk.all || [])]
+        };
+        setInputValue('skills_lang', resumeData.skills.programming_languages.join(', '));
+        setInputValue('skills_frameworks', resumeData.skills.frameworks.join(', '));
+        setInputValue('skills_databases', resumeData.skills.databases.join(', '));
+        setInputValue('skills_cloud', resumeData.skills.cloud.join(', '));
+        setInputValue('skills_tools', resumeData.skills.tools.join(', '));
 
         // Experience
         resumeData.experience = JSON.parse(JSON.stringify(data.experience || []));
@@ -247,16 +266,18 @@
         renderEducationList();
 
         // Certifications & Achievements
-        if (data.certifications && data.certifications.length > 0) {
-            setInputValue('certifications_text', data.certifications.map(c => 
+        resumeData.certifications = JSON.parse(JSON.stringify(data.certifications || []));
+        resumeData.achievements = JSON.parse(JSON.stringify(data.achievements || []));
+        if (resumeData.certifications.length > 0) {
+            setInputValue('certifications_text', resumeData.certifications.map(c => 
                 `${c.certification || c.name || ''} | ${c.issuer || ''} | ${c.date || ''}`
             ).join('\n'));
         } else {
             setInputValue('certifications_text', '');
         }
 
-        if (data.achievements && data.achievements.length > 0) {
-            setInputValue('achievements_text', data.achievements.map(a => 
+        if (resumeData.achievements.length > 0) {
+            setInputValue('achievements_text', resumeData.achievements.map(a => 
                 a.title ? `${a.title}: ${a.description || ''}` : (a.description || '')
             ).join('\n'));
         } else {
@@ -805,6 +826,40 @@
                 window.CareerLense?.showToast('Failed to generate PDF.', 'error');
             } finally {
                 btn.innerHTML = '<i data-lucide="download" class="w-3.5 h-3.5"></i> Download PDF';
+                if (window.lucide) window.lucide.createIcons();
+            }
+        });
+
+        document.getElementById('exportDocxBtn')?.addEventListener('click', async () => {
+            if (!hasResumeContent(resumeData)) {
+                window.CareerLense?.showToast('Please enter your resume details or load a sample first.', 'warning');
+                return;
+            }
+            const btn = document.getElementById('exportDocxBtn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<span class="animate-spin">⏳</span> Exporting...';
+            try {
+                const response = await fetch('/api/builder/export', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ resume_data: resumeData, template: currentTemplate, format: 'docx' })
+                });
+                if (!response.ok) throw new Error('DOCX Export failed');
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                const name = (resumeData.personal_info.full_name || 'Resume').replace(/[^a-zA-Z0-9]/g, '_');
+                a.download = `${name}_CareerLense.docx`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+                window.CareerLense?.showToast('DOCX downloaded successfully!', 'success');
+            } catch (err) {
+                window.CareerLense?.showToast('Failed to generate DOCX.', 'error');
+            } finally {
+                btn.innerHTML = orig;
                 if (window.lucide) window.lucide.createIcons();
             }
         });

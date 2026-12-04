@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — CareerLense AI{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}{% include "partials/workspace_layout.html" %}{% endblock %}
+{% block scripts %}
+<script>
+    const workspaceRoot = document.querySelector('#workspaceSidebar + div');
+    if (workspaceRoot) {
+        const box = document.createElement('div'); box.className = 'max-w-7xl mx-auto space-y-6 text-xs';
+        box.innerHTML = `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border flex justify-between items-center">
+                <div><h1 class="text-2xl font-extrabold">Admin Control Plane</h1><p class="text-slate-500">RBAC protected, audit-logged operational metrics, moderation, feature flags, and worker queues.</p></div>
+                <button type="button" id="runWorkersBtn" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">Process Worker Queue</button>
+            </div>
+            <div id="adminMetricsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-3"><h2 class="font-bold text-sm">Feature Flags</h2><div id="adminFlags" class="space-y-2"></div></div>
+                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-3"><h2 class="font-bold text-sm">Publish Blog Article</h2>
+                    <input id="ab_title" placeholder="Article Title" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <input id="ab_cat" placeholder="Category (e.g. Interview Preparation)" class="w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <textarea id="ab_html" rows="3" placeholder="Article HTML/body..." class="w-full p-3 rounded-xl border bg-slate-50 dark:bg-slate-800"></textarea>
+                    <button type="button" id="abPublishBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Publish Post</button>
+                </div>
+            </div>
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-3"><h2 class="font-bold text-sm">Job Moderation Reports &amp; Audit Logs</h2><div id="adminReports" class="space-y-2"></div></div>`;
+        workspaceRoot.appendChild(box);
+    }
+
+    async function loadAdmin() {
+        const res = await fetch('/api/admin/analytics');
+        if (!res.ok) { document.getElementById('adminMetricsGrid').innerHTML = '<div class="col-span-full p-6 rounded-2xl bg-rose-50 text-rose-700 font-bold">Admin or Moderator role required to access this console.</div>'; return; }
+        const a = await res.json();
+        document.getElementById('adminMetricsGrid').innerHTML = [
+            ['Registered Users', a.users.total], ['Active Jobs', a.jobs.active],
+            ['Total Applications', a.applications.total], ['Verified Revenue (INR)', '₹' + a.billing.revenue_inr],
+            ['AI Tokens Est.', a.ai.total_tokens_estimated], ['Queued Worker Jobs', a.workers.queued],
+            ['Flagged Jobs', a.jobs.flagged], ['Paid Subscriptions', a.billing.paid_subscriptions]
+        ].map(([k,v])=>`<div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border"><div class="text-slate-400 text-[10px] font-bold uppercase">${k}</div><div class="text-2xl font-black mt-1">${v}</div></div>`).join('');
+
+        const fRes = await fetch('/api/admin/feature-flags');
+        if (fRes.ok) {
+            const fd = await fRes.json();
+            document.getElementById('adminFlags').innerHTML = fd.flags.map(f=>`<label class="flex justify-between items-center p-2 rounded-xl bg-slate-50 dark:bg-slate-800"><span>${f.key}</span><input type="checkbox" ${f.enabled?'checked':''} onchange="toggleFlag('${f.key}', this.checked)"></label>`).join('');
+        }
+        const rRes = await fetch('/api/admin/moderation/reports');
+        if (rRes.ok) {
+            const rd = await rRes.json();
+            document.getElementById('adminReports').innerHTML = rd.reports.map(r=>`<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex justify-between"><span>Job #${r.job_id}: ${window.CareerLense.escapeHtml(r.reason)} (${r.status})</span><button onclick="resolveReport(${r.id}, 'remove_job')" class="text-rose-600 font-bold">Remove Job</button></div>`).join('') || 'No reports in moderation queue.';
+        }
+    }
+    async function toggleFlag(key, enabled) { await fetch('/api/admin/feature-flags', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({key, enabled})}); }
+    async function resolveReport(id, action) { await fetch(`/api/admin/moderation/reports/${id}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action})}); loadAdmin(); }
+    document.getElementById('runWorkersBtn')?.addEventListener('click', async () => { const r = await fetch('/api/admin/workers/run', {method:'POST'}); const d = await r.json(); window.CareerLense?.showToast(`Processed: ${d.processed}`, 'info'); loadAdmin(); });
+    document.getElementById('abPublishBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/admin/blog', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({title: document.getElementById('ab_title').value, category: document.getElementById('ab_cat').value, content_html: document.getElementById('ab_html').value, status: 'published'})});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Published blog article!' : d.error, d.success ? 'success' : 'error');
+    });
+    document.addEventListener('DOMContentLoaded', loadAdmin);
+</script>
+{% endblock %}

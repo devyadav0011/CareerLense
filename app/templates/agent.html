@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}CareerLense AI Agent — Conversational Career Copilot{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+{% include "partials/workspace_layout.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const workspaceRoot = document.querySelector('#workspaceSidebar + div');
+    if (workspaceRoot) {
+        const box = document.createElement('div');
+        box.className = 'max-w-4xl mx-auto space-y-4';
+        box.innerHTML = `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                <h1 class="text-2xl font-extrabold">CareerLense AI Agent</h1>
+                <p class="text-xs text-slate-500">Tool-calling assistant accessing only your authorized data. External descriptions are sandboxed against prompt injection.</p>
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                    ${[
+                        'Find paid AI engineering internships',
+                        'Improve my resume',
+                        'Show my pending applications',
+                        'Create a 6-month career roadmap for Backend Engineer',
+                        'Identify skills missing from my resume',
+                        'Compare two job offers',
+                        'Prepare me for a technical interview'
+                    ].map(q => `<button type="button" class="agent-q px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 border border-slate-200 dark:border-slate-700">${q}</button>`).join('')}
+                </div>
+            </div>
+            <div id="agentFeed" class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 min-h-[340px] max-h-[500px] overflow-y-auto space-y-4 text-xs">
+                <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800">Hello! Ask me anything or click a suggested prompt above.</div>
+            </div>
+            <form id="agentForm" class="flex gap-2">
+                <input id="agentInput" type="text" required placeholder="Ask CareerLense AI Agent..." class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
+                <button type="submit" class="px-6 py-3 rounded-2xl bg-brand-600 text-white text-xs font-bold">Send</button>
+            </form>
+        `;
+        workspaceRoot.appendChild(box);
+    }
+
+    async function sendAgentPrompt(message) {
+        const feed = document.getElementById('agentFeed');
+        feed.innerHTML += `<div class="p-3 rounded-2xl bg-brand-600 text-white ml-auto max-w-[80%]">${window.CareerLense.escapeHtml(message)}</div>`;
+        feed.scrollTop = feed.scrollHeight;
+        const res = await fetch('/api/ai/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message})});
+        const d = await res.json();
+        let html = `<div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 space-y-2 max-w-[90%]"><div>${window.CareerLense.escapeHtml(d.reply || d.error).replace(/\n/g,'<br>')}</div>`;
+        if (d.cards?.length) {
+            d.cards.forEach(c => {
+                html += `<div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><div class="font-bold text-brand-600 mb-1">${window.CareerLense.escapeHtml(c.title)}</div>`;
+                if (c.content) html += `<pre class="whitespace-pre-wrap text-[11px] font-sans">${window.CareerLense.escapeHtml(c.content)}</pre>`;
+                if (c.url) html += `<a href="${window.CareerLense.escapeHtml(c.url)}" class="text-brand-600 underline font-semibold">Open Tool &rarr;</a>`;
+                if (c.items) html += c.items.map(it => typeof it === 'string' ? `<div>• ${window.CareerLense.escapeHtml(it)}</div>` : `<div>• <a href="${it.url||'#'}" class="font-semibold hover:underline">${window.CareerLense.escapeHtml(it.title||it.job_title||'')}</a> ${window.CareerLense.escapeHtml(it.company||it.company_name||'')}</div>`).join('');
+                html += `</div>`;
+            });
+        }
+        html += `</div>`;
+        feed.innerHTML += html;
+        feed.scrollTop = feed.scrollHeight;
+    }
+
+    document.querySelectorAll('.agent-q').forEach(b => b.addEventListener('click', () => sendAgentPrompt(b.textContent)));
+    document.getElementById('agentForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('agentInput');
+        const msg = inp.value.trim();
+        if (!msg) return;
+        inp.value = '';
+        sendAgentPrompt(msg);
+    });
+</script>
+{% endblock %}

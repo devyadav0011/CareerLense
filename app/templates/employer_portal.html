@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}CareerLense Hire — Employer &amp; Recruiter Portal{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-6xl mx-auto space-y-6 text-xs">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border flex flex-wrap items-center justify-between gap-4">
+            <div><h1 class="text-2xl sm:text-3xl font-extrabold">CareerLense Hire — Employer Portal</h1><p class="text-slate-500 mt-1">Publish verified jobs, search opted-in candidates, and manage hiring pipelines with human-reviewed explainable matching.</p></div>
+        </div>
+
+        <div id="empRegisterBox" class="hidden p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-3">
+            <h2 class="font-bold text-base">Register Company Account</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="empCoName" placeholder="Company Name" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <input id="empWorkEmail" placeholder="Work Email" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <input id="empWebsite" placeholder="Official Website (https://...)" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+            </div>
+            <button type="button" id="empRegisterBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Create Employer Profile</button>
+        </div>
+
+        <div id="empDashBox" class="hidden space-y-6">
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-3">
+                <h2 class="font-bold text-base">Publish Direct-Apply Job</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input id="ej_title" placeholder="Job Title" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <input id="ej_loc" placeholder="Location (e.g. Bengaluru / Remote)" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <select id="ej_cat" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800"><option value="full_time">Full-time</option><option value="paid_internship">Paid Internship</option><option value="remote">Remote</option></select>
+                </div>
+                <textarea id="ej_desc" rows="3" placeholder="Job description &amp; requirements..." class="w-full p-3 rounded-xl border bg-slate-50 dark:bg-slate-800"></textarea>
+                <button type="button" id="empPostJobBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Publish Opening</button>
+            </div>
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-3"><h2 class="font-bold text-base">Applicant Pipeline</h2><div id="empApplicants" class="space-y-2 text-slate-500"></div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    async function loadEmployer() {
+        const res = await fetch('/api/employers/dashboard');
+        if (res.status === 401) { document.getElementById('empRegisterBox').classList.remove('hidden'); return; }
+        const d = await res.json();
+        if (!d.has_employer_account) { document.getElementById('empRegisterBox').classList.remove('hidden'); return; }
+        document.getElementById('empDashBox').classList.remove('hidden');
+        const stages = ['new_applicants','screening','shortlisted','interview','offer','hired','rejected'];
+        document.getElementById('empApplicants').innerHTML = d.applicants.length ? d.applicants.map(a => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex flex-wrap justify-between items-center gap-2">
+                <span><strong>Candidate #${a.candidate_id}</strong> &rarr; ${window.CareerLense.escapeHtml(a.job_title)} (Match: ${a.compatibility_score||'—'}%)</span>
+                <select onchange="updateStage(${a.application_id}, this.value)" class="px-2 py-1 rounded border bg-white dark:bg-slate-900">
+                    ${stages.map(s=>`<option value="${s}" ${s===a.employer_stage?'selected':''}>${s.replace('_',' ')}</option>`).join('')}
+                </select>
+            </div>`).join('') : 'No direct applications received yet.';
+    }
+    async function updateStage(id, stage) {
+        await fetch(`/api/employers/applicants/${id}/stage`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({stage})});
+        window.CareerLense?.showToast('Applicant stage updated.', 'success');
+    }
+    document.getElementById('empRegisterBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/employers/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({company_name: document.getElementById('empCoName').value, work_email: document.getElementById('empWorkEmail').value, website: document.getElementById('empWebsite').value})});
+        if (res.status === 401) { window.location.href = '/login'; return; }
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Employer account created!' : d.error, d.success ? 'success' : 'error');
+        if (d.success) location.reload();
+    });
+    document.getElementById('empPostJobBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/employers/jobs', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({title: document.getElementById('ej_title').value, location: document.getElementById('ej_loc').value, category: document.getElementById('ej_cat').value, description: document.getElementById('ej_desc').value})});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Job published!' : d.error, d.success ? 'success' : 'error');
+    });
+    document.addEventListener('DOMContentLoaded', loadEmployer);
+</script>
+{% endblock %}

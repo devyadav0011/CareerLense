@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ company.name }} — Company Research &amp; Interview Topics | CareerLense{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold">{{ company.name }}</h1>
+                    <p class="text-xs text-slate-500 mt-1">{{ company.headquarters or 'Location N/A' }} &bull; Last updated: {{ company.last_researched_at or 'Today' }}</p>
+                </div>
+                <button type="button" onclick="followComp({{ company.id }})" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Follow Company Alerts</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">{{ company.overview }}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs pt-2">
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
+                    <h2 class="font-bold text-sm">Interview Preparation Topics</h2>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-300">
+                        {% for t in company.interview_topics %}<li>{{ t }}</li>{% endfor %}
+                    </ul>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
+                    <h2 class="font-bold text-sm">Questions to Ask Recruiters</h2>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-300">
+                        {% for q in company.candidate_questions %}<li>{{ q }}</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    async function followComp(id) {
+        const res = await fetch(`/api/jobs/companies/${id}/follow`, {method:'POST'});
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'Following company!' : (d.error || 'Sign in first'), d.success ? 'success' : 'warning');
+    }
+</script>
+{% endblock %}

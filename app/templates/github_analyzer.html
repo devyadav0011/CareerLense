@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}GitHub Profile &amp; Repository Analyzer — CareerLense{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-4">
+            <h1 class="text-2xl font-extrabold">GitHub Profile &amp; Portfolio Analyzer</h1>
+            <p class="text-xs text-slate-500">Evaluates public repository documentation, language diversity, and portfolio presentation — never raw commit counts or private repos.</p>
+            <div class="flex gap-2 text-xs">
+                <input id="ghInput" placeholder="GitHub username or https://github.com/username" class="flex-1 px-3.5 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <button type="button" id="ghAnalyzeBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold">Analyze Public Repos</button>
+            </div>
+        </div>
+        <div id="ghOutput" class="hidden p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-4 text-xs"></div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.getElementById('ghAnalyzeBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/github/analyze', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username: document.getElementById('ghInput').value})});
+        const d = await res.json();
+        if (!d.success) { window.CareerLense?.showToast(d.error || 'Failed', 'error'); return; }
+        const a = d.analysis;
+        const box = document.getElementById('ghOutput'); box.classList.remove('hidden');
+        if (a.error) { box.textContent = a.error; return; }
+        box.innerHTML = `
+            <div class="font-bold text-base">@${window.CareerLense.escapeHtml(a.username)} &bull; ${a.public_repos_analyzed} Original Public Repos</div>
+            <div><strong>Languages:</strong> ${Object.entries(a.languages||{}).map(([k,v])=>`${k} (${v})`).join(', ') || 'None'}</div>
+            <div><strong>Suggestions:</strong><ul class="list-disc list-inside mt-1">${(a.suggestions||[]).map(s=>`<li>${window.CareerLense.escapeHtml(s)}</li>`).join('')}</ul></div>
+            <div><strong>Draft Resume Project Bullets:</strong><pre class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 whitespace-pre-wrap mt-1">${window.CareerLense.escapeHtml((a.resume_project_bullets||[]).join('\n'))}</pre></div>
+        `;
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+name: CareerLense CI
+
+on:
+  push:
+    branches: [main, master, "feat/*"]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run pytest suite
+        run: pytest -v
+      - name: Validate production app boot & health check
+        run: |
+          python -c "from app import create_app; app = create_app(); c = app.test_client(); r = c.get('/api/health'); print(r.status_code, r.get_json()); assert r.status_code == 200"

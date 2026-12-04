@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}ATS-Friendly Resume Templates — CareerLense{% endblock %}
+{% block content %}
+<div class="py-14 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-6xl mx-auto space-y-8">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+            <h1 class="text-3xl font-extrabold">ATS-Friendly Resume Templates</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Clean linear typography, logical reading order, and selectable PDF + DOCX export.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
+            {% for tpl, desc in [('Modern', 'Indigo accent bar and clean hierarchy for engineering & product roles.'), ('Minimal', 'Centered executive layout with timeless monochrome clarity.'), ('Professional', 'Classic serif body with high-contrast deep navy header.'), ('Student', 'Prioritizes Education & Projects for students and freshers.')] %}
+            <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3 flex flex-col justify-between">
+                <div><h2 class="font-bold text-base">{{ tpl }} Template</h2><p class="text-slate-500 mt-1">{{ desc }}</p></div>
+                <a href="/resume-builder" class="inline-block text-center py-2.5 rounded-xl bg-brand-600 text-white font-bold">Use {{ tpl }}</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Pricing Plans — Free, Pro (₹199/mo) &amp; Elite (₹499/mo) | CareerLense{% endblock %}
+{% block content %}
+<div class="py-14 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-6xl mx-auto space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+            <h1 class="text-3xl sm:text-4xl font-extrabold">Transparent Pricing Plans</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Razorpay-secured subscriptions &amp; server-verified entitlements. Never guarantees external placements.</p>
+            <div class="max-w-xs mx-auto pt-2 flex gap-2 text-xs">
+                <input id="promoCodeInput" placeholder="Promo code (e.g. STUDENT25)" class="flex-1 px-3 py-2 rounded-xl border bg-white dark:bg-slate-900">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+            {% for code in ['free', 'pro', 'elite'] %}
+            {% set plan = plans.get(code, {}) %}
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border {% if code == 'pro' %}border-2 border-brand-500 shadow-lg{% else %}border-slate-200 dark:border-slate-800{% endif %} flex flex-col justify-between space-y-5">
+                <div class="space-y-3">
+                    <h2 class="font-bold text-lg">{{ plan.get('name', code|title) }}</h2>
+                    <div class="text-3xl font-black">&#8377;{{ plan.get('price_inr', 0) }}<span class="text-xs font-normal text-slate-400">/{{ plan.get('billing', 'mo') }}</span></div>
+                    <ul class="space-y-2 text-slate-600 dark:text-slate-300">
+                        {% for f in plan.get('features', []) %}<li>&#10003; {{ f }}</li>{% endfor %}
+                    </ul>
+                </div>
+                <button type="button" onclick="checkoutPlan('{{ code }}')" class="w-full py-2.5 rounded-xl {% if code == 'pro' %}bg-brand-600 text-white{% else %}bg-slate-900 dark:bg-white text-white dark:text-slate-900{% endif %} font-bold">
+                    {% if code == 'free' %}Activate Free{% else %}Upgrade to {{ plan.get('name', code|title) }}{% endif %}
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    async function checkoutPlan(plan_code) {
+        const promo_code = document.getElementById('promoCodeInput')?.value.trim() || null;
+        const res = await fetch('/api/payments/checkout', {
+            method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({plan_code, promo_code})
+        });
+        if (res.status === 401) { window.location.href = '/login'; return; }
+        const d = await res.json();
+        if (d.free_activation) { window.CareerLense?.showToast('Free plan active!', 'success'); return; }
+        if (d.mode === 'sandbox_unconfigured') {
+            window.CareerLense?.showToast(`Order ${d.order_id} created (Razorpay keys not configured in .env; live billing disabled).`, 'info', 5000);
+        } else if (d.success) {
+            window.CareerLense?.showToast(`Razorpay Order ${d.order_id} created!`, 'success');
+        } else {
+            window.CareerLense?.showToast(d.error || 'Checkout failed', 'error');
+        }
+    }
+</script>
+{% endblock %}

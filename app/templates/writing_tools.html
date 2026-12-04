@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}AI Cover Letter &amp; Career Writing Tools — CareerLense{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <h1 class="text-2xl font-extrabold">AI Cover Letter &amp; Career Writing Studio</h1>
+            <p class="text-xs text-slate-500">12+ professional communication formats in English, Hindi, and Hinglish grounded in your verified background.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <select id="wt_type" class="px-3 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <option value="cover_letter">Cover Letter</option>
+                    <option value="internship_application_email">Internship Application Email</option>
+                    <option value="recruiter_outreach">Recruiter Outreach Message</option>
+                    <option value="linkedin_message">LinkedIn Message</option>
+                    <option value="follow_up_email">Follow-Up Email</option>
+                    <option value="professional_summary">Professional Summary</option>
+                    <option value="resume_objective">Resume Objective</option>
+                    <option value="professional_bio">Professional Bio</option>
+                    <option value="recommendation_request">Recommendation Request Email</option>
+                    <option value="thank_you_email">Interview Thank-You Email</option>
+                    <option value="resignation_letter">Resignation Letter</option>
+                    <option value="salary_negotiation">Salary Negotiation Message</option>
+                </select>
+                <select id="wt_tone" class="px-3 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <option value="professional">Professional Tone</option>
+                    <option value="concise">Concise Tone</option>
+                    <option value="friendly">Friendly Tone</option>
+                    <option value="fresher">Fresher-Specific Tone</option>
+                </select>
+                <select id="wt_lang" class="px-3 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                    <option value="hinglish">Hinglish</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <input id="wt_role" placeholder="Target Role" class="px-3 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <input id="wt_company" placeholder="Company Name" class="px-3 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800">
+            </div>
+            <textarea id="wt_jd" rows="4" placeholder="Paste job description or extra context (optional)..." class="w-full p-3 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs"></textarea>
+            <button type="button" id="wtGenBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Generate Draft</button>
+        </div>
+
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3 text-xs">
+            <div class="flex justify-between items-center"><span class="font-bold text-sm">Editable Output</span><button type="button" id="wtCopyBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">Copy</button></div>
+            <textarea id="wtOutput" rows="10" class="w-full p-3.5 rounded-xl border bg-slate-50 dark:bg-slate-800 leading-relaxed"></textarea>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.getElementById('wtGenBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/ai/cover-letter', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                tool_type: document.getElementById('wt_type').value,
+                tone: document.getElementById('wt_tone').value,
+                language: document.getElementById('wt_lang').value,
+                job_title: document.getElementById('wt_role').value || 'Target Role',
+                company_name: document.getElementById('wt_company').value || 'Hiring Team',
+                job_description: document.getElementById('wt_jd').value,
+            })
+        });
+        const d = await res.json();
+        if (d.success) document.getElementById('wtOutput').value = d.content;
+    });
+    document.getElementById('wtCopyBtn')?.addEventListener('click', () => {
+        navigator.clipboard.writeText(document.getElementById('wtOutput').value);
+        window.CareerLense?.showToast('Copied to clipboard!', 'success');
+    });
+</script>
+{% endblock %}

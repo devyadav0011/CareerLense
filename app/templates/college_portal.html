@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}CareerLense Campus — College Placement Portal{% endblock %}
+{% block content %}
+<div class="py-12 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-6xl mx-auto space-y-6 text-xs">
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border">
+            <h1 class="text-2xl sm:text-3xl font-extrabold">CareerLense Campus — Training &amp; Placement Cell Portal</h1>
+            <p class="text-slate-500 mt-1">Strict institutional tenant isolation and student consent controls for placement drives and CSV readiness exports.</p>
+        </div>
+        <div id="colRegBox" class="hidden p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-3">
+            <h2 class="font-bold text-base">Register College / University TPO Account</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="colName" placeholder="Institution Name" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <input id="colCode" placeholder="Unique Short Code" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                <input id="colCity" placeholder="City" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+            </div>
+            <button type="button" id="colRegBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold">Register College Portal</button>
+        </div>
+        <div id="colDashBox" class="hidden space-y-6">
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-3">
+                <div class="flex justify-between items-center"><h2 class="font-bold text-base">Launch Campus Placement Drive</h2><a href="/api/colleges/export.csv" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">Export Consented Students CSV</a></div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <input id="cd_co" placeholder="Visiting Company" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <input id="cd_role" placeholder="Role Title" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <input type="number" step="0.1" id="cd_cgpa" placeholder="Min CGPA" class="px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800">
+                    <button type="button" id="cdCreateBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Create Drive</button>
+                </div>
+            </div>
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border space-y-2"><h2 class="font-bold text-base">Placement Drives</h2><div id="colDrivesList" class="space-y-2 text-slate-500"></div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    async function loadCollege() {
+        const res = await fetch('/api/colleges/dashboard');
+        if (res.status === 401) { document.getElementById('colRegBox').classList.remove('hidden'); return; }
+        const d = await res.json();
+        if (!d.has_college) { document.getElementById('colRegBox').classList.remove('hidden'); return; }
+        document.getElementById('colDashBox').classList.remove('hidden');
+        document.getElementById('colDrivesList').innerHTML = (d.drives||[]).map(dr => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex justify-between"><span><strong>${window.CareerLense.escapeHtml(dr.company_name)}</strong> — ${window.CareerLense.escapeHtml(dr.role_title)}</span><span>Min CGPA: ${dr.min_cgpa||'Any'}</span></div>`).join('') || 'No drives scheduled yet.';
+    }
+    document.getElementById('colRegBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/colleges/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name: document.getElementById('colName').value, code: document.getElementById('colCode').value, city: document.getElementById('colCity').value})});
+        if (res.status === 401) { window.location.href = '/login'; return; }
+        const d = await res.json();
+        window.CareerLense?.showToast(d.success ? 'College portal registered!' : d.error, d.success ? 'success' : 'error');
+        if (d.success) location.reload();
+    });
+    document.getElementById('cdCreateBtn')?.addEventListener('click', async () => {
+        const res = await fetch('/api/colleges/drives', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({company_name: document.getElementById('cd_co').value, role_title: document.getElementById('cd_role').value, min_cgpa: parseFloat(document.getElementById('cd_cgpa').value)||null})});
+        const d = await res.json();
+        if (d.success) { window.CareerLense?.showToast('Placement drive added!', 'success'); loadCollege(); }
+    });
+    document.addEventListener('DOMContentLoaded', loadCollege);
+</script>
+{% endblock %}

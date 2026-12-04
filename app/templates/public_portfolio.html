@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% set pi = site.data_json.get('personal_info', {}) %}
+{% block title %}{{ pi.get('full_name', 'Portfolio') }} — CareerLense Portfolio{% endblock %}
+{% block meta_robots %}<meta name="robots" content="{{ 'index, follow' if site.allow_indexing else 'noindex, nofollow' }}">{% endblock %}
+{% block content %}
+<div class="py-16 bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-4rem)] px-4">
+    <div class="max-w-4xl mx-auto p-8 rounded-3xl bg-white dark:bg-slate-900 border space-y-6">
+        <div>
+            <h1 class="text-3xl font-extrabold">{{ pi.get('full_name', 'Candidate Portfolio') }}</h1>
+            <p class="text-brand-600 font-semibold mt-1">{{ pi.get('title', '') }}</p>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{{ pi.get('summary', '') }}</p>
+    </div>
+</div>
+{% endblock %}

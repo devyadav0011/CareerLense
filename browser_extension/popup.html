@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CareerLense AI Copilot</title>
+  <style>
+    body { font-family: system-ui, sans-serif; width: 340px; margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; font-size: 12px; }
+    h1 { font-size: 15px; margin: 0 0 8px; }
+    input, textarea, button { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px; border-radius: 8px; border: 1px solid #334155; font-size: 12px; }
+    input, textarea { background: #1e293b; color: #f8fafc; }
+    button { background: #4f46e5; color: #fff; font-weight: 700; border: none; cursor: pointer; }
+    button.sec { background: #334155; }
+    .box { background: #1e293b; padding: 10px; border-radius: 10px; margin-top: 10px; }
+    .muted { color: #94a3b8; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <h1>CareerLense AI Copilot</h1>
+  <div class="muted">Active-tab only. User-controlled submission. Never bypasses CAPTCHAs.</div>
+
+  <div class="box">
+    <input id="apiBase" placeholder="API URL (default https://careerlense.xyz)" value="https://careerlense.xyz">
+    <input id="apiToken" type="password" placeholder="Extension Token (clx_...)">
+    <button id="saveCfgBtn" class="sec">Save Connection</button>
+  </div>
+
+  <div class="box">
+    <button id="extractBtn">1. Extract Job from Active Tab</button>
+    <input id="jobTitle" placeholder="Detected Job Title">
+    <textarea id="jobDesc" rows="4" placeholder="Extracted job description..."></textarea>
+    <button id="matchBtn">2. Check Match &amp; Prepare Package</button>
+    <button id="coverBtn" class="sec">3. Generate Cover Letter</button>
+    <button id="autofillBtn" class="sec">4. Autofill Supported Fields</button>
+  </div>
+
+  <div id="statusOut" class="box muted">Ready.</div>
+  <script src="popup.js"></script>
+</body>
+</html>
